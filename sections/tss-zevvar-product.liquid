@@ -42,7 +42,29 @@
       <div class="zv-eyebrow">{{ section.settings.eyebrow | escape }} <span></span></div>
       <h1 class="zv-title">{{ p.title | escape }}</h1>
       {% if section.settings.subtitle != blank %}<p class="zv-subtitle">{{ section.settings.subtitle | escape }}</p>{% endif %}
-      <div class="zv-price-row"><span class="zv-price" data-zv-price>{{ selected.price | money }}</span><s class="zv-compare" data-zv-compare {% unless selected.compare_at_price > selected.price %}hidden{% endunless %}>{% if selected.compare_at_price > selected.price %}{{ selected.compare_at_price | money }}{% endif %}</s><span class="zv-tax">{{ section.settings.tax_label | escape }}</span></div>
+      <div class="zv-price-row"><span class="zv-price" data-zv-price>{{ selected.price | money }}</span><s class="zv-compare" data-zv-compare {% unless selected.compare_at_price > selected.price %}hidden{% endunless %}>{% if selected.compare_at_price > selected.price %}{{ selected.compare_at_price | money }}{% endif %}</s><span class="zv-tax">{{ section.settings.tax_label | escape }}</span>
+    
+{% if selected.compare_at_price > selected.price %}
+  {% assign zv_savings = selected.compare_at_price | minus: selected.price %}
+  {% assign zv_discount = zv_savings | times: 100.0 | divided_by: selected.compare_at_price | round %}
+
+  <div class="zv-discount-row" data-zv-discount>
+    <span class="zv-discount-amount" data-zv-savings>
+      You save {{ zv_savings | money }}
+    </span>
+
+    <span class="zv-discount-badge" data-zv-discount-percent>
+      {{ zv_discount }}% OFF
+    </span>
+  </div>
+{% else %}
+  <div class="zv-discount-row" data-zv-discount hidden>
+    <span class="zv-discount-amount" data-zv-savings></span>
+    <span class="zv-discount-badge" data-zv-discount-percent></span>
+  </div>
+{% endif %}
+
+    </div>
       {% if section.settings.show_reviews %}<div class="zv-reviews"><span class="zv-stars">★★★★★</span><span>{{ section.settings.review_rating | escape }} <small>({{ section.settings.review_count | escape }} reviews)</small></span></div>{% endif %}
       <div class="zv-rule"></div>
       {% assign zv_form_id = 'zv-product-form-' | append: section.id %}

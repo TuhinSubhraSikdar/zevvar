@@ -19,3 +19,58 @@
 @media(max-width:1100px){.zv-main{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:17px}.zv-gallery{grid-template-columns:56px minmax(0,1fr);gap:10px}.zv-thumb{width:54px;height:64px}.zv-info{padding-left:19px}.zv-story-grid{gap:15px}.zv-feature-icon{flex-basis:35px;width:35px;height:35px}.zv-feature p{font-size:12px}}
 @media(max-width:780px){.zv-product{padding:10px 16px 25px}.zv-main{display:block}.zv-gallery{display:flex;flex-direction:column-reverse;gap:10px}.zv-thumbs-wrap{display:none}.zv-stage{aspect-ratio:1/1.07;max-height:none}.zv-mobile-gallery-nav{position:absolute;bottom:14px;left:14px;z-index:3;display:flex;align-items:center;gap:8px;background:#fffdf2de;border-radius:30px;padding:4px 8px;font-size:12px}.zv-mobile-gallery-nav button{border:0;background:none;font-size:24px;line-height:1}.zv-info{border:0;padding:22px 0 0}.zv-title{font-size:33px}.zv-benefits{margin-top:22px}.zv-story{padding:0 16px 20px}.zv-tabs{gap:20px}.zv-story-grid{grid-template-columns:1fr 1fr;gap:15px}.zv-story-copy{padding:8px 0}.zv-story-features{gap:15px;padding:10px 0}.zv-story-model img,.zv-story-packaging img{max-height:460px}.zv-heritage{padding:25px 18px;gap:18px;justify-content:center;flex-wrap:wrap;min-height:180px}.zv-heritage-quote p{font-size:18px}}
 @media(max-width:430px){.zv-title{font-size:30px}.zv-subtitle{font-size:15px}.zv-benefit{font-size:10px;padding:0 3px}.zv-benefit-icon{font-size:23px}.zv-btn{font-size:13px!important;gap:10px}.zv-story-grid{grid-template-columns:1fr 1fr;gap:12px}.zv-story-copy h2{font-size:25px}.zv-story-body{font-size:12px}.zv-handwriting{font-size:19px;margin-top:15px}.zv-feature{gap:7px}.zv-feature-icon{display:none}.zv-feature strong{font-size:10px}.zv-feature p{font-size:11px}.zv-story-model img,.zv-story-packaging img{max-height:300px}}
+
+/* ==========================================
+   ZEVVAR — PRODUCT DISCOUNT DISPLAY
+========================================== */
+
+.zv-discount-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 7px;
+  margin-bottom: 16px;
+  font-family: inherit;
+}
+
+.zv-discount-row[hidden] {
+  display: none !important;
+}
+
+.zv-discount-amount {
+  color: #81736D;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+.zv-discount-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border: 1px solid #D8C5AD;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #F8F0E5, #EDE0CE);
+  color: #72563D;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+}
+
+@media (max-width: 749px) {
+  .zv-discount-row {
+    gap: 8px;
+    margin-top: 6px;
+    margin-bottom: 13px;
+  }
+
+  .zv-discount-amount {
+    font-size: 11px;
+  }
+
+  .zv-discount-badge {
+    font-size: 9px;
+    padding: 4px 8px;
+  }
+}

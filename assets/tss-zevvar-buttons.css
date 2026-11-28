@@ -1,6 +1,7 @@
 
 /* ==========================================
    ZEVVAR LUXURY PRODUCT BUTTONS
+   SILVER PEARL + CHAMPAGNE BROWN EDITION
    ========================================== */
 
 .tss-luxury-actions {
@@ -21,7 +22,9 @@
   min-height: 142px;
 }
 
-/* BASE BUTTON */
+/* ==========================================
+   BASE BUTTON
+   ========================================== */
 
 .tss-luxury-btn,
 .tss-luxury-icon {
@@ -35,7 +38,8 @@
   transition:
     transform .25s ease,
     box-shadow .25s ease,
-    filter .25s ease;
+    filter .25s ease,
+    background .3s ease;
 }
 
 .tss-luxury-btn {
@@ -66,51 +70,55 @@
   flex-shrink: 0;
 }
 
-/* PINK ADD TO BAG */
+/* ==========================================
+   ADD TO BAG — SILVER PEARL
+   ========================================== */
 
 .tss-add-bag {
-  color: #520816;
-  border-color: #f5a0ad;
+  color: #51474A;
+  border-color: #D4C9CF;
 
-  background:
-    linear-gradient(
-      155deg,
-      #fff1ef 0%,
-      #ffbdc7 19%,
-      #f8b6c2 69%,
-      #ffdce0 100%
-    );
+  background: linear-gradient(
+    155deg,
+    #FFFFFF 0%,
+    #F3EFF1 35%,
+    #E8E1E5 70%,
+    #F9F6F7 100%
+  );
 
   box-shadow:
-    inset 0 3px 3px #ffffff,
-    inset 0 -7px 9px #d66c855e,
-    0 8px 13px #71401d45,
-    0 0 0 1px #ffffff44;
+    inset 0 3px 4px #FFFFFF,
+    inset 0 -7px 9px #BDB0B955,
+    0 8px 13px #51474A30,
+    0 0 0 1px #FFFFFF80;
 }
 
-/* RUBY BUY NOW */
+/* ==========================================
+   BUY IT NOW — CHAMPAGNE BROWN
+   ========================================== */
 
 .tss-buy-now {
-  color: #fff5e9;
-  border-color: #b90052;
+  color: #514033;
+  border-color: #CDAE88;
 
-  background:
-    linear-gradient(
-      155deg,
-      #ff4a93 0%,
-      #dc0051 18%,
-      #a9003b 68%,
-      #e80065 100%
-    );
+  background: linear-gradient(
+    155deg,
+    #F8EBDD 0%,
+    #EED7BB 25%,
+    #DDBD99 70%,
+    #F0DFC9 100%
+  );
 
   box-shadow:
-    inset 0 3px 4px #ffb0cc,
-    inset 0 -8px 10px #70002d,
-    0 8px 13px #71401d55,
-    0 0 0 1px #ffb6d5;
+    inset 0 3px 4px #FFFFFFA6,
+    inset 0 -8px 10px #A9825B40,
+    0 8px 13px #71401D40,
+    0 0 0 1px #FFFFFF55;
 }
 
-/* CENTER ICON COLUMN */
+/* ==========================================
+   CENTER ICON COLUMN
+   ========================================== */
 
 .tss-luxury-middle {
   display: grid;
@@ -129,42 +137,47 @@
   padding: 10px;
 
   border-width: 2px;
-  border-color: #ead0bd;
+  border-color: #D9CFD4;
   border-radius: 24px;
 
-  color: #ce002f;
+  color: #51474A;
 
-  background:
-    linear-gradient(
-      150deg,
-      #ffffff 0%,
-      #fff7ef 42%,
-      #f4e3d8 100%
-    );
+  background: linear-gradient(
+    150deg,
+    #FFFFFF 0%,
+    #F3EFF1 42%,
+    #E8E1E5 100%
+  );
 
   box-shadow:
-    inset 0 3px 3px #ffffff,
-    inset 0 -5px 8px #d2ac8a55,
-    0 5px 10px #71401d3a;
+    inset 0 3px 3px #FFFFFF,
+    inset 0 -5px 8px #BDB0B955,
+    0 5px 10px #51474A30;
 }
 
 .tss-luxury-icon svg {
   width: 35px;
   height: 35px;
   max-width: 75%;
-  filter: drop-shadow(0 2px 1px #7b142444);
+  filter: drop-shadow(0 2px 1px #51474A30);
 }
 
 .tss-share {
-  color: #c38b25;
+  color: #94744F;
 }
 
 .tss-wishlist[aria-pressed="true"] {
-  color: #f0044b;
-  background: linear-gradient(155deg, #fff0f1, #ffd1dd);
+  color: #A33D50;
+  background: linear-gradient(
+    155deg,
+    #F9ECEE,
+    #EAD5D9
+  );
 }
 
-/* GLASS HIGHLIGHT */
+/* ==========================================
+   GLASS HIGHLIGHT
+   ========================================== */
 
 .tss-luxury-btn::before,
 .tss-luxury-icon::before {
@@ -175,12 +188,14 @@
   inset: 5px 8px auto;
   height: 25%;
 
-  border-top: 2px solid #ffffffc9;
+  border-top: 2px solid #FFFFFFC9;
   border-radius: 100%;
   filter: blur(1px);
 }
 
-/* SHINE ANIMATION */
+/* ==========================================
+   SHINE ANIMATION
+   ========================================== */
 
 .tss-luxury-btn::after {
   content: "";
@@ -191,10 +206,11 @@
   height: 260%;
 
   transform: rotate(25deg) translateX(0);
+
   background: linear-gradient(
     90deg,
     transparent,
-    #ffffff75,
+    #FFFFFF75,
     transparent
   );
 
@@ -206,7 +222,9 @@
   transform: rotate(25deg) translateX(750%);
 }
 
-/* HOVER */
+/* ==========================================
+   HOVER
+   ========================================== */
 
 .tss-luxury-btn:hover:not(:disabled),
 .tss-luxury-icon:hover {
@@ -214,42 +232,97 @@
   filter: brightness(1.05);
 
   box-shadow:
-    inset 0 3px 4px #ffffff88,
-    0 12px 17px #71401d59;
+    inset 0 3px 4px #FFFFFF88,
+    0 12px 17px #71401D59;
 }
 
-/* REALISTIC PRESS */
+/* SILVER HOVER */
+
+.tss-add-bag:hover:not(:disabled) {
+  color: #51474A;
+
+  background: linear-gradient(
+    155deg,
+    #FFFFFF 0%,
+    #EAE4E8 45%,
+    #DCD3D9 100%
+  );
+
+  border-color: #C8BBC3;
+
+  box-shadow:
+    inset 0 3px 4px #FFFFFF,
+    0 12px 17px #51474A40;
+}
+
+/* CHAMPAGNE HOVER */
+
+.tss-buy-now:hover:not(:disabled) {
+  color: #514033;
+
+  background: linear-gradient(
+    155deg,
+    #F9EBDC 0%,
+    #E5C5A0 45%,
+    #D5B38D 100%
+  );
+
+  border-color: #BE9C73;
+
+  box-shadow:
+    inset 0 3px 4px #FFFFFFA6,
+    0 12px 17px #8B684544;
+}
+
+/* ==========================================
+   REALISTIC PRESS
+   ========================================== */
 
 .tss-luxury-btn:active:not(:disabled),
 .tss-luxury-icon:active {
   transform: translateY(3px) scale(.99);
 
   box-shadow:
-    inset 0 5px 10px #50002155,
-    0 2px 4px #71401d44;
+    inset 0 5px 10px #51403355,
+    0 2px 4px #71401D44;
 }
+
+/* ==========================================
+   DISABLED BUTTON
+   ========================================== */
 
 .tss-luxury-btn:disabled {
   opacity: .5;
   cursor: not-allowed;
 }
 
+/* ==========================================
+   FOCUS
+   ========================================== */
+
 .tss-luxury-btn:focus-visible,
 .tss-luxury-icon:focus-visible {
-  outline: 3px solid #7d0636;
+  outline: 3px solid #B59B86;
   outline-offset: 3px;
 }
+
+/* ==========================================
+   STATUS
+   ========================================== */
 
 .tss-luxury-status {
   font-size: 12px;
   margin: 8px 0;
   min-height: 18px;
-  color: #6d2539;
+  color: #665951;
 }
 
-/* TABLET */
+/* ==========================================
+   TABLET
+   ========================================== */
 
 @media (max-width: 990px) {
+
   .tss-luxury-grid {
     grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
     min-height: 112px;
@@ -276,9 +349,12 @@
   }
 }
 
-/* MOBILE */
+/* ==========================================
+   MOBILE
+   ========================================== */
 
 @media (max-width: 430px) {
+
   .tss-luxury-grid {
     grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
     min-height: 99px;
@@ -312,7 +388,12 @@
   }
 }
 
+/* ==========================================
+   REDUCED MOTION
+   ========================================== */
+
 @media (prefers-reduced-motion: reduce) {
+
   .tss-luxury-btn,
   .tss-luxury-icon,
   .tss-luxury-btn::after {
@@ -320,7 +401,9 @@
   }
 }
 
-/* Match new buttons to existing ZEVVAR section */
+/* ==========================================
+   ZEVVAR PRODUCT SECTION BUTTON WRAPPER
+   ========================================== */
 
 .zv-luxury-button-wrapper {
   width: 100%;
@@ -335,60 +418,128 @@
   align-items: stretch;
 }
 
-/* Override original ZEVVAR button styling */
+/* ==========================================
+   ZEVVAR BUTTON BASE OVERRIDE
+   ========================================== */
 
 .zv-product .zv-luxury-actions .zv-btn {
   width: 100%;
   min-width: 0;
   height: 100%;
   margin: 0;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   border-radius: 29px;
   padding: 16px 6px;
+
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(13px, 1.5vw, 23px);
+  font-weight: 400;
   line-height: 1.15;
   letter-spacing: .025em;
   text-align: center;
 }
 
+/* ADD TO BAG — SILVER */
+
 .zv-product .zv-luxury-actions .tss-add-bag {
-  color: #520816;
-  border: 3px solid #f5a0ad;
+  color: #51474A !important;
+  border: 3px solid #D4C9CF !important;
+
   background: linear-gradient(
-    155deg, #fff1ef, #ffbdc7 19%,
-    #f8b6c2 69%, #ffdce0
-  );
+    155deg,
+    #FFFFFF 0%,
+    #F3EFF1 35%,
+    #E8E1E5 70%,
+    #F9F6F7 100%
+  ) !important;
+
   box-shadow:
-    inset 0 3px 3px #fff,
-    inset 0 -7px 9px #d66c855e,
-    0 8px 13px #71401d45;
+    inset 0 3px 4px #FFFFFF,
+    inset 0 -7px 9px #BDB0B955,
+    0 8px 13px #51474A30 !important;
 }
 
+/* BUY IT NOW — CHAMPAGNE */
+
 .zv-product .zv-luxury-actions .tss-buy-now {
-  color: #fff5e9;
-  border: 3px solid #b90052;
+  color: #514033 !important;
+  border: 3px solid #CDAE88 !important;
+
   background: linear-gradient(
-    155deg, #ff4a93, #dc0051 18%,
-    #a9003b 68%, #e80065
-  );
+    155deg,
+    #F8EBDD 0%,
+    #EED7BB 25%,
+    #DDBD99 70%,
+    #F0DFC9 100%
+  ) !important;
+
   box-shadow:
-    inset 0 3px 4px #ffb0cc,
-    inset 0 -8px 10px #70002d,
-    0 8px 13px #71401d55;
+    inset 0 3px 4px #FFFFFFA6,
+    inset 0 -8px 10px #A9825B40,
+    0 8px 13px #71401D40 !important;
 }
+
+/* ZEVVAR BUTTON HOVER */
+
+.zv-product .zv-luxury-actions .tss-add-bag:hover:not(:disabled) {
+  color: #51474A !important;
+  border-color: #C8BBC3 !important;
+
+  background: linear-gradient(
+    155deg,
+    #FFFFFF,
+    #EAE4E8 45%,
+    #DCD3D9
+  ) !important;
+
+  box-shadow:
+    inset 0 3px 4px #FFFFFF,
+    0 12px 17px #51474A40 !important;
+}
+
+.zv-product .zv-luxury-actions .tss-buy-now:hover:not(:disabled) {
+  color: #514033 !important;
+  border-color: #BE9C73 !important;
+
+  background: linear-gradient(
+    155deg,
+    #F9EBDC,
+    #E5C5A0 45%,
+    #D5B38D
+  ) !important;
+
+  box-shadow:
+    inset 0 3px 4px #FFFFFFA6,
+    0 12px 17px #8B684544 !important;
+}
+
+/* BUTTON ICONS */
 
 .zv-product .zv-luxury-actions .zv-btn svg {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
+  color: inherit;
 }
 
+/* ZEVVAR STATUS */
+
+.zv-product .zv-status {
+  color: #665951;
+}
+
+/* ==========================================
+   ZEVVAR MOBILE
+   ========================================== */
+
 @media (max-width: 749px) {
+
   .zv-luxury-actions {
     grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
     gap: 6px;
