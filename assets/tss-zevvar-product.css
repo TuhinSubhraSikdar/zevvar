@@ -74,3 +74,158 @@
     padding: 4px 8px;
   }
 }
+
+/* double click image zoom */
+
+/* ==========================================
+   ZEVVAR — PREMIUM FULLSCREEN GALLERY
+========================================== */
+
+.zv-lightbox:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 55px 70px;
+  background: rgba(15, 12, 11, 0.97);
+  overflow: hidden;
+}
+
+/* Main gallery image */
+
+.zv-lightbox img {
+  max-width: 90vw;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+  transform-origin: center;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Close button */
+
+.zv-lightbox > button[data-zv-close-zoom] {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* Gallery controls */
+
+.zv-lightbox-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 25px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  z-index: 5;
+}
+
+.zv-lightbox-controls button {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  background: rgba(255,255,255,.08);
+  color: white;
+  font-size: 29px;
+  line-height: 1;
+  transition: background .2s ease;
+}
+
+.zv-lightbox-controls button:hover {
+  background: rgba(255,255,255,.22);
+}
+
+.zv-lightbox-controls button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+.zv-lightbox-counter {
+  color: #fff;
+  font-family: Georgia, serif;
+  font-size: 13px;
+  letter-spacing: 2px;
+  min-width: 55px;
+  text-align: center;
+}
+
+/* Mobile gallery */
+
+@media(max-width:780px) {
+
+  .zv-stage .zv-slide img {
+    cursor: zoom-in;
+  }
+
+  .zv-lightbox:not([hidden]) {
+    padding: 65px 12px 90px;
+    background: #100e0d;
+  }
+
+  .zv-lightbox img {
+    max-width: 100%;
+    max-height: 78vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    touch-action: pan-y pinch-zoom;
+    transform-origin: center;
+  }
+
+  .zv-lightbox > button[data-zv-close-zoom] {
+    top: 16px;
+    right: 16px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .zv-lightbox-controls {
+    bottom: 22px;
+    gap: 30px;
+  }
+
+  .zv-lightbox-controls button {
+    width: 46px;
+    height: 46px;
+  }
+
+}
+
+/* Desktop double-click zoom */
+
+@media(min-width:781px) {
+
+  .zv-stage .zv-slide img {
+    cursor: zoom-in;
+  }
+
+  .zv-lightbox img {
+    cursor: zoom-in;
+  }
+
+}
+
