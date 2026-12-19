@@ -1,0 +1,500 @@
+{%- comment -%}
+  ZEVVAR Product Hotspot Slideshow  (schema name: "tss hotspot")
+  ---------------------------------------------------------------
+  Install: Online Store > Themes > Edit code > Sections > Add a new section > "zevvar-product-hotspot"
+           paste this file and Save. Then in the Theme Editor: Add section > "tss hotspot".
+
+  How it works:
+    - "Slide" blocks hold a desktop image + (optional) separate mobile image.
+    - "Hotspot" blocks sit on a slide (choose the slide number) and have their OWN
+      desktop position (X/Y %) and mobile position (X/Y %).
+    - Positions are measured on the visible frame (see the aspect ratio settings),
+      so what you see in the editor is exactly what shoppers see.
+{%- endcomment -%}
+
+{%- assign ar_d = section.settings.aspect_desktop -%}
+{%- assign ar_m = section.settings.aspect_mobile -%}
+
+<section
+  class="zv-hs"
+  id="zv-hs-{{ section.id }}"
+  data-zv-hs
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-interval="{{ section.settings.interval | times: 1000 }}"
+  style="
+    --zv-hs-dot: {{ section.settings.dot_color }};
+    --zv-hs-accent: {{ section.settings.accent_color }};
+    --zv-hs-card: {{ section.settings.card_bg }};
+    --zv-hs-text: {{ section.settings.text_color }};
+    --zv-hs-heading: {{ section.settings.heading_color }};
+    --zv-hs-ar-d: {{ ar_d }};
+    --zv-hs-ar-m: {{ ar_m }};
+    --zv-hs-pt: {{ section.settings.padding_top }}px;
+    --zv-hs-pb: {{ section.settings.padding_bottom }}px;
+  "
+>
+  <div class="zv-hs__wrap{% if section.settings.full_width %} zv-hs__wrap--full{% endif %}">
+
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <header class="zv-hs__head">
+        {%- if section.settings.subheading != blank -%}
+          <p class="zv-hs__eyebrow">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="zv-hs__title">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- assign slide_count = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'slide' -%}{%- assign slide_count = slide_count | plus: 1 -%}{%- endif -%}
+    {%- endfor -%}
+
+    {%- if slide_count == 0 -%}
+      <div class="zv-hs__empty">
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'zv-hs__placeholder' }}
+        <p>Add a "Slide" block, then add "Hotspot" blocks on top of it.</p>
+      </div>
+    {%- else -%}
+      <div class="zv-hs__stage">
+        <div class="zv-hs__track" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Shop the look">
+
+          {%- assign slide_i = 0 -%}
+          {%- for slide in section.blocks -%}
+            {%- if slide.type == 'slide' -%}
+              {%- assign slide_i = slide_i | plus: 1 -%}
+              {%- assign img_d = slide.settings.image_desktop | default: slide.settings.image_mobile -%}
+              {%- assign img_m = slide.settings.image_mobile | default: slide.settings.image_desktop -%}
+
+              <div class="zv-hs__slide" data-slide="{{ slide_i }}" {{ slide.shopify_attributes }}>
+                {%- if img_d != blank -%}
+                  {%- assign alt_text = img_d.alt | default: slide.settings.name | default: section.settings.heading -%}
+                  <picture>
+                    <source
+                      media="(max-width: 749px)"
+                      srcset="{{ img_m | image_url: width: 600 }} 600w, {{ img_m | image_url: width: 900 }} 900w, {{ img_m | image_url: width: 1200 }} 1200w"
+                      sizes="100vw">
+                    <img
+                      class="zv-hs__img"
+                      src="{{ img_d | image_url: width: 1600 }}"
+                      srcset="{{ img_d | image_url: width: 900 }} 900w, {{ img_d | image_url: width: 1400 }} 1400w, {{ img_d | image_url: width: 1900 }} 1900w, {{ img_d | image_url: width: 2400 }} 2400w"
+                      sizes="100vw"
+                      alt="{{ alt_text | escape }}"
+                      width="{{ img_d.width }}" height="{{ img_d.height }}"
+                      {% if slide_i > 1 %}loading="lazy"{% else %}fetchpriority="high"{% endif %}
+                      style="object-position: {{ img_d.presentation.focal_point | default: '50% 50%' }}">
+                  </picture>
+                {%- else -%}
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'zv-hs__img zv-hs__placeholder' }}
+                {%- endif -%}
+
+                {%- comment -%} Hotspots that belong to this slide {%- endcomment -%}
+                {%- for block in section.blocks -%}
+                  {%- if block.type == 'hotspot' and block.settings.slide == slide_i -%}
+                    {%- assign p = block.settings.product -%}
+                    {%- assign h_title = block.settings.custom_title | default: p.title -%}
+                    {%- assign h_url = p.url | default: block.settings.custom_link -%}
+                    <div
+                      class="zv-hs__spot{% if block.settings.hide_desktop %} zv-hs__spot--no-desktop{% endif %}{% if block.settings.hide_mobile %} zv-hs__spot--no-mobile{% endif %}"
+                      style="--xd: {{ block.settings.x_desktop }}; --yd: {{ block.settings.y_desktop }}; --xm: {{ block.settings.x_mobile }}; --ym: {{ block.settings.y_mobile }};"
+                      {{ block.shopify_attributes }}>
+                      <button
+                        type="button"
+                        class="zv-hs__pin"
+                        aria-expanded="false"
+                        aria-controls="zv-pop-{{ block.id }}"
+                        aria-label="{{ h_title | default: 'View product' | escape }}">
+                        <span class="zv-hs__pin-core"></span>
+                      </button>
+
+                      <div class="zv-hs__pop" id="zv-pop-{{ block.id }}" role="group" aria-label="{{ h_title | escape }}">
+                        {%- if p != blank and p.featured_image != blank -%}
+                          <a class="zv-hs__pop-media" href="{{ h_url }}">
+                            <img src="{{ p.featured_image | image_url: width: 260 }}" alt="{{ p.featured_image.alt | default: p.title | escape }}" loading="lazy" width="86" height="86">
+                          </a>
+                        {%- endif -%}
+                        <div class="zv-hs__pop-body">
+                          {%- if h_title != blank -%}
+                            <p class="zv-hs__pop-title">{{ h_title | escape }}</p>
+                          {%- endif -%}
+                          {%- if block.settings.custom_text != blank -%}
+                            <p class="zv-hs__pop-text">{{ block.settings.custom_text | escape }}</p>
+                          {%- endif -%}
+                          {%- if p != blank -%}
+                            <p class="zv-hs__pop-price">
+                              {%- if p.price_varies -%}From {% endif -%}
+                              {{ p.price | money_without_trailing_zeros }}
+                              {%- if p.compare_at_price > p.price and p.price_varies == false -%}
+                                <s>{{ p.compare_at_price | money_without_trailing_zeros }}</s>
+                              {%- endif -%}
+                            </p>
+                          {%- endif -%}
+                          {%- if h_url != blank -%}
+                            <a class="zv-hs__pop-btn" href="{{ h_url }}">{{ block.settings.button_label | default: 'View product' | escape }}</a>
+                          {%- endif -%}
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if slide_count > 1 -%}
+          {%- if section.settings.show_arrows -%}
+            <button type="button" class="zv-hs__arrow zv-hs__arrow--prev" aria-label="Previous slide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+            </button>
+            <button type="button" class="zv-hs__arrow zv-hs__arrow--next" aria-label="Next slide">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          {%- endif -%}
+          {%- if section.settings.show_dots -%}
+            <div class="zv-hs__dots">
+              {%- for i in (1..slide_count) -%}
+                <button type="button" class="zv-hs__dotnav{% if forloop.first %} is-active{% endif %}" aria-label="Go to slide {{ i }}"></button>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .zv-hs { padding: var(--zv-hs-pt) 0 var(--zv-hs-pb); color: var(--zv-hs-text); }
+  .zv-hs__wrap { max-width: 1400px; margin: 0 auto; padding: 0 20px; }
+  .zv-hs__wrap--full { max-width: none; padding: 0; }
+  .zv-hs__head { text-align: center; margin-bottom: 22px; padding: 0 16px; }
+  .zv-hs__eyebrow { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--zv-hs-dot); margin: 0 0 6px; }
+  .zv-hs__title { font-family: var(--font-heading-family, Georgia, 'Times New Roman', serif); color: var(--zv-hs-heading); margin: 0; font-size: clamp(24px, 3.4vw, 38px); font-weight: 600; }
+
+  .zv-hs__stage { position: relative; }
+  .zv-hs__track {
+    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch; border-radius: 14px;
+  }
+  .zv-hs__wrap--full .zv-hs__track { border-radius: 0; }
+  .zv-hs__track::-webkit-scrollbar { display: none; }
+  .zv-hs__track:focus-visible { outline: 2px solid var(--zv-hs-dot); outline-offset: 2px; }
+
+  .zv-hs__slide { position: relative; flex: 0 0 100%; scroll-snap-align: start; aspect-ratio: var(--zv-hs-ar-d); background: #efe6d6; }
+  .zv-hs__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .zv-hs__placeholder { background: #efe6d6; fill: currentColor; opacity: .55; }
+  .zv-hs__empty { text-align: center; padding: 40px 20px; background: #efe6d6; border-radius: 14px; }
+  .zv-hs__empty svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto 12px; }
+
+  /* ---- hotspots ---- */
+  .zv-hs__spot { position: absolute; left: calc(var(--xd) * 1%); top: calc(var(--yd) * 1%); transform: translate(-50%, -50%); z-index: 3; }
+  .zv-hs__spot.is-open { z-index: 6; }
+  .zv-hs__pin {
+    position: relative; display: block; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(255,255,255,.35); backdrop-filter: blur(2px);
+  }
+  .zv-hs__pin::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--zv-hs-dot);
+    animation: zvHsPulse 2s ease-out infinite;
+  }
+  .zv-hs__pin-core {
+    position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: var(--zv-hs-dot); box-shadow: 0 2px 8px rgba(0,0,0,.4); transition: transform .2s ease;
+  }
+  .zv-hs__pin-core::before, .zv-hs__pin-core::after {
+    content: ""; position: absolute; top: 50%; left: 50%; background: #fff; transform: translate(-50%, -50%); border-radius: 1px;
+  }
+  .zv-hs__pin-core::before { width: 8px; height: 2px; }
+  .zv-hs__pin-core::after { width: 2px; height: 8px; transition: transform .2s ease; }
+  .zv-hs__pin:hover .zv-hs__pin-core { transform: translate(-50%, -50%) scale(1.12); }
+  .zv-hs__spot.is-open .zv-hs__pin-core::after { transform: translate(-50%, -50%) scaleY(0); }
+  .zv-hs__pin:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @keyframes zvHsPulse { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+
+  .zv-hs__pop {
+    position: absolute; display: none; gap: 12px; width: 270px; max-width: 72vw; padding: 12px; text-align: left;
+    background: var(--zv-hs-card); color: var(--zv-hs-text); border: 1.5px solid var(--zv-hs-dot); border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(0,0,0,.3); font-size: 13px; line-height: 1.4;
+    top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  }
+  .zv-hs__spot.is-open .zv-hs__pop { display: flex; animation: zvHsPop .22s ease; }
+  .zv-hs__pop[data-y="above"] { top: auto; bottom: calc(100% + 12px); }
+  .zv-hs__pop[data-x="start"] { left: -14px; transform: none; }
+  .zv-hs__pop[data-x="end"] { left: auto; right: -14px; transform: none; }
+  @keyframes zvHsPop { from { opacity: 0; margin-top: 6px; } to { opacity: 1; margin-top: 0; } }
+  .zv-hs__pop-media { flex: none; }
+  .zv-hs__pop-media img { width: 86px; height: 86px; object-fit: cover; border-radius: 8px; display: block; background: #efe6d6; }
+  .zv-hs__pop-body { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+  .zv-hs__pop-title { margin: 0 0 3px; font-weight: 600; font-size: 14px; }
+  .zv-hs__pop-text { margin: 0 0 4px; opacity: .8; font-size: 12px; }
+  .zv-hs__pop-price { margin: 0 0 8px; font-size: 14px; }
+  .zv-hs__pop-price s { opacity: .5; margin-left: 6px; font-size: 12px; }
+  .zv-hs__pop-btn {
+    align-self: flex-start; background: var(--zv-hs-accent); color: #fff; text-decoration: none;
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600;
+    padding: 8px 14px; border-radius: 999px;
+  }
+  .zv-hs__pop-btn:hover { opacity: .88; }
+
+  /* ---- arrows & dots ---- */
+  .zv-hs__arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 8; width: 42px; height: 42px; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,.92); color: var(--zv-hs-accent); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+  }
+  .zv-hs__arrow:hover { background: #fff; }
+  .zv-hs__arrow--prev { left: 12px; }
+  .zv-hs__arrow--next { right: 12px; }
+  .zv-hs__dots { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 8; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+  .zv-hs__dotnav { pointer-events: auto; width: 9px; height: 9px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.6); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: width .2s ease, background .2s ease; }
+  .zv-hs__dotnav.is-active { width: 24px; border-radius: 99px; background: var(--zv-hs-dot); }
+
+  /* ---- visibility flags ---- */
+  @media (min-width: 750px) { .zv-hs__spot--no-desktop { display: none; } }
+
+  /* ---- MOBILE: own aspect ratio + own hotspot positions ---- */
+  @media (max-width: 749px) {
+    .zv-hs__wrap { padding: 0 12px; }
+    .zv-hs__wrap--full { padding: 0; }
+    .zv-hs__slide { aspect-ratio: var(--zv-hs-ar-m); }
+    .zv-hs__spot { left: calc(var(--xm) * 1%); top: calc(var(--ym) * 1%); }
+    .zv-hs__spot--no-mobile { display: none; }
+    .zv-hs__arrow { width: 34px; height: 34px; }
+    .zv-hs__arrow--prev { left: 8px; }
+    .zv-hs__arrow--next { right: 8px; }
+    .zv-hs__pop { width: 240px; }
+    .zv-hs__pop-media img { width: 72px; height: 72px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zv-hs__pin::before { animation: none; }
+    .zv-hs__spot.is-open .zv-hs__pop { animation: none; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function init(root) {
+      if (!root || root.getAttribute('data-zv-ready')) return;
+      root.setAttribute('data-zv-ready', '1');
+
+      var track = root.querySelector('.zv-hs__track');
+      if (!track) return;
+      var slides = root.querySelectorAll('.zv-hs__slide');
+      var dots = root.querySelectorAll('.zv-hs__dotnav');
+      var prev = root.querySelector('.zv-hs__arrow--prev');
+      var next = root.querySelector('.zv-hs__arrow--next');
+      var spots = root.querySelectorAll('.zv-hs__spot');
+      var current = 0, timer = null, hovering = false, ticking = false;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var inEditor = !!(window.Shopify && window.Shopify.designMode);
+      var interval = parseInt(root.getAttribute('data-interval'), 10) || 5000;
+      var wantAuto = root.getAttribute('data-autoplay') === 'true' && slides.length > 1 && !reduce && !inEditor;
+
+      function go(i, smooth) {
+        i = (i + slides.length) % slides.length;
+        track.scrollTo({ left: i * track.clientWidth, behavior: smooth === false ? 'auto' : 'smooth' });
+      }
+      function setActive(i) {
+        current = i;
+        for (var d = 0; d < dots.length; d++) dots[d].classList.toggle('is-active', d === i);
+      }
+      function anyOpen() { return !!root.querySelector('.zv-hs__spot.is-open'); }
+      function closeAll(except) {
+        for (var s = 0; s < spots.length; s++) {
+          if (spots[s] === except) continue;
+          spots[s].classList.remove('is-open');
+          var b = spots[s].querySelector('.zv-hs__pin');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        }
+      }
+      function place(spot) {
+        var slide = spot.closest('.zv-hs__slide');
+        var pop = spot.querySelector('.zv-hs__pop');
+        if (!slide || !pop) return;
+        var sr = slide.getBoundingClientRect();
+        var pr = spot.getBoundingClientRect();
+        var px = ((pr.left + pr.width / 2) - sr.left) / sr.width;
+        var py = ((pr.top + pr.height / 2) - sr.top) / sr.height;
+        pop.setAttribute('data-x', px < 0.42 ? 'start' : (px > 0.58 ? 'end' : 'center'));
+        pop.setAttribute('data-y', py > 0.55 ? 'above' : 'below');
+      }
+      function openSpot(spot) {
+        closeAll(spot);
+        place(spot);
+        spot.classList.add('is-open');
+        var b = spot.querySelector('.zv-hs__pin');
+        if (b) b.setAttribute('aria-expanded', 'true');
+      }
+      function toggleSpot(spot) {
+        if (spot.classList.contains('is-open')) closeAll();
+        else openSpot(spot);
+      }
+
+      /* autoplay */
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      function start() {
+        stop();
+        if (!wantAuto) return;
+        timer = setInterval(function () { if (!hovering && !anyOpen() && !document.hidden) go(current + 1); }, interval);
+      }
+
+      /* events */
+      track.addEventListener('scroll', function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          ticking = false;
+          var w = track.clientWidth || 1;
+          var i = Math.round(track.scrollLeft / w);
+          if (i !== current) { closeAll(); setActive(i); }
+        });
+      }, { passive: true });
+
+      if (prev) prev.addEventListener('click', function () { go(current - 1); start(); });
+      if (next) next.addEventListener('click', function () { go(current + 1); start(); });
+      for (var d = 0; d < dots.length; d++) {
+        (function (idx) { dots[idx].addEventListener('click', function () { go(idx); start(); }); })(d);
+      }
+      track.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(current - 1); }
+        if (e.key === 'ArrowRight') { go(current + 1); }
+      });
+
+      for (var s = 0; s < spots.length; s++) {
+        (function (spot) {
+          var btn = spot.querySelector('.zv-hs__pin');
+          if (btn) btn.addEventListener('click', function (e) { e.stopPropagation(); toggleSpot(spot); });
+          var pop = spot.querySelector('.zv-hs__pop');
+          if (pop) pop.addEventListener('click', function (e) { e.stopPropagation(); });
+        })(spots[s]);
+      }
+      document.addEventListener('click', function (e) { if (!root.contains(e.target)) closeAll(); else if (!e.target.closest('.zv-hs__spot')) closeAll(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+      window.addEventListener('resize', function () { var o = root.querySelector('.zv-hs__spot.is-open'); if (o) place(o); });
+
+      root.addEventListener('mouseenter', function () { hovering = true; });
+      root.addEventListener('mouseleave', function () { hovering = false; });
+
+      /* Theme editor: select a slide/hotspot block -> jump to it */
+      document.addEventListener('shopify:block:select', function (e) {
+        if (!root.contains(e.target)) return;
+        var slide = e.target.classList.contains('zv-hs__slide') ? e.target : e.target.closest('.zv-hs__slide');
+        if (slide) {
+          var idx = Array.prototype.indexOf.call(slides, slide);
+          if (idx > -1) { go(idx, false); setActive(idx); }
+        }
+        if (e.target.classList.contains('zv-hs__spot')) setTimeout(function () { openSpot(e.target); }, 60);
+      });
+      document.addEventListener('shopify:block:deselect', function (e) { if (root.contains(e.target)) closeAll(); });
+
+      start();
+    }
+
+    function initAll() {
+      var list = document.querySelectorAll('[data-zv-hs]');
+      for (var i = 0; i < list.length; i++) init(list[i]);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
+    else initAll();
+    document.addEventListener('shopify:section:load', initAll);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "tss hotspot",
+  "tag": "section",
+  "class": "zv-hs-section",
+  "max_blocks": 50,
+  "settings": [
+    { "type": "header", "content": "Heading" },
+    { "type": "text", "id": "subheading", "label": "Small text above heading", "default": "Shop the look" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Tap the dots to explore" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "checkbox", "id": "full_width", "label": "Full width (edge to edge)", "default": false },
+    {
+      "type": "select", "id": "aspect_desktop", "label": "Desktop image frame", "default": "16 / 9",
+      "options": [
+        { "value": "21 / 9", "label": "Ultra wide (21:9)" },
+        { "value": "16 / 9", "label": "Wide (16:9)" },
+        { "value": "3 / 2", "label": "Landscape (3:2)" },
+        { "value": "4 / 3", "label": "Standard (4:3)" },
+        { "value": "1 / 1", "label": "Square (1:1)" }
+      ]
+    },
+    {
+      "type": "select", "id": "aspect_mobile", "label": "Mobile image frame", "default": "4 / 5",
+      "options": [
+        { "value": "16 / 9", "label": "Wide (16:9)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "3 / 4", "label": "Tall (3:4)" },
+        { "value": "9 / 16", "label": "Story (9:16)" }
+      ]
+    },
+    { "type": "range", "id": "padding_top", "label": "Top spacing", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom spacing", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 36 },
+
+    { "type": "header", "content": "Slideshow" },
+    { "type": "checkbox", "id": "autoplay", "label": "Auto-rotate slides", "default": true },
+    { "type": "range", "id": "interval", "label": "Change slide every", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 6 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show dots", "default": true },
+
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "dot_color", "label": "Hotspot dot & accents", "default": "#c9a24b" },
+    { "type": "color", "id": "accent_color", "label": "Button & arrows", "default": "#5a1a2b" },
+    { "type": "color", "id": "card_bg", "label": "Product card background", "default": "#fbf7ef" },
+    { "type": "color", "id": "text_color", "label": "Product card text", "default": "#2a1a16" },
+    { "type": "color", "id": "heading_color", "label": "Heading", "default": "#5a1a2b" }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Slide name (for you only)", "default": "Slide" },
+        { "type": "image_picker", "id": "image_desktop", "label": "Desktop image" },
+        { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "Optional. If empty, the desktop image is used on mobile too." }
+      ]
+    },
+    {
+      "type": "hotspot",
+      "name": "Hotspot",
+      "settings": [
+        { "type": "range", "id": "slide", "label": "Show on slide number", "min": 1, "max": 10, "step": 1, "default": 1, "info": "Slides are counted in the order they appear above." },
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "text", "id": "custom_title", "label": "Title (optional)", "info": "Overrides the product name." },
+        { "type": "text", "id": "custom_text", "label": "Short note (optional)" },
+        { "type": "url", "id": "custom_link", "label": "Link (used when no product is picked)" },
+        { "type": "text", "id": "button_label", "label": "Button text", "default": "View product" },
+
+        { "type": "header", "content": "Desktop position" },
+        { "type": "range", "id": "x_desktop", "label": "Left to right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "y_desktop", "label": "Top to bottom", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+
+        { "type": "header", "content": "Mobile position" },
+        { "type": "range", "id": "x_mobile", "label": "Left to right", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+        { "type": "range", "id": "y_mobile", "label": "Top to bottom", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 50 },
+
+        { "type": "header", "content": "Visibility" },
+        { "type": "checkbox", "id": "hide_desktop", "label": "Hide on desktop", "default": false },
+        { "type": "checkbox", "id": "hide_mobile", "label": "Hide on mobile", "default": false }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "tss hotspot",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "hotspot", "settings": { "slide": 1, "x_desktop": 35, "y_desktop": 40, "x_mobile": 40, "y_mobile": 35 } },
+        { "type": "hotspot", "settings": { "slide": 1, "x_desktop": 65, "y_desktop": 60, "x_mobile": 60, "y_mobile": 65 } }
+      ]
+    }
+  ]
+}
+{% endschema %}
