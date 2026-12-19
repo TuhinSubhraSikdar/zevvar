@@ -1,73 +1,104 @@
+{%- comment -%}
+  ZEVVAR New Arrivals
+  Save as: sections/zevvar-new-arrivals.liquid
 
-{% liquid
-  assign intro_width = section.settings.intro_width
-%}
+  - Desktop: up to 10 newest products, auto-rotating carousel (one card per step, infinite loop)
+  - Mobile: static 2 x 2 grid with 4 products
+  - Products come from the chosen collection (set that collection's sort order to
+    "Date, new to old"). If no collection is chosen, all products are used.
+{%- endcomment -%}
 
-<section
-  id="zevvar-showcase-{{ section.id }}"
-  class="zevvar-showcase"
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = collections['all']
+  endif
+
+  assign product_list = source.products
+  if section.settings.sort_newest
+    assign product_list = product_list | sort: 'published_at' | reverse
+  endif
+
+  assign desktop_count = section.settings.desktop_count
+  assign mobile_count = section.settings.mobile_count
+  assign now_seconds = 'now' | date: '%s' | plus: 0
+  assign badge_seconds = section.settings.badge_days | times: 86400
+
+  assign button_link = section.settings.button_link
+  if button_link == blank
+    if section.settings.collection != blank
+      assign button_link = section.settings.collection.url
+    else
+      assign button_link = routes.all_products_collection_url
+    endif
+  endif
+-%}
+
+<zevvar-arrivals
+  id="zevvar-arrivals-{{ section.id }}"
+  class="zv-na"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-label-pause="Pause auto-rotation"
+  data-label-play="Play auto-rotation"
   style="
     --zv-burgundy: {{ section.settings.background_color }};
     --zv-gold: {{ section.settings.gold_color }};
     --zv-text: {{ section.settings.text_color }};
     --zv-card-title: {{ section.settings.card_text_color }};
     --zv-gap: {{ section.settings.card_gap }}px;
+    --zv-intro: {{ section.settings.intro_width }}fr;
+    --zv-height: {{ section.settings.desktop_height }}px;
+    --zv-mobile-h: {{ section.settings.mobile_card_height }}px;
+    --zv-interval: {{ section.settings.autoplay_speed }}s;
   "
 >
-  <div class="zevvar-showcase__grid">
+  <div class="zv-na__grid">
 
     <!-- Introduction panel -->
-    <div class="zevvar-showcase__intro">
-      <div class="zevvar-showcase__intro-content">
-        {% if section.settings.eyebrow != blank %}
-          <p class="zevvar-showcase__eyebrow">
-            {{ section.settings.eyebrow | escape }}
-          </p>
-        {% endif %}
+    <div class="zv-na__intro">
+      <div class="zv-na__intro-content">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="zv-na__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+        {%- endif -%}
 
-        {% if section.settings.heading != blank %}
-          <h2 class="zevvar-showcase__heading">
-            {{ section.settings.heading | escape | newline_to_br }}
-          </h2>
-        {% endif %}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="zv-na__heading">{{ section.settings.heading | escape | newline_to_br }}</h2>
+        {%- endif -%}
 
-        {% if section.settings.description != blank %}
-          <div class="zevvar-showcase__description">
-            {{ section.settings.description }}
-          </div>
-        {% endif %}
+        {%- if section.settings.description != blank -%}
+          <div class="zv-na__description">{{ section.settings.description }}</div>
+        {%- endif -%}
 
-        {% if section.settings.show_button %}
-          {% assign button_link = section.settings.button_link %}
-          {% if button_link == blank %}
-            {% assign button_link = routes.all_products_collection_url %}
-          {% endif %}
-
-          <a
-            class="zevvar-showcase__button"
-            href="{{ button_link }}"
-          >
+        {%- if section.settings.show_button -%}
+          <a class="zv-na__button" href="{{ button_link }}">
             <span>{{ section.settings.button_label | escape }}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h15M13 5l7 7-7 7"
-                fill="none" stroke="currentColor"
-                stroke-width="1.7" stroke-linecap="round"
-                stroke-linejoin="round"/>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </a>
-        {% endif %}
+        {%- endif -%}
+
+        {%- if section.settings.show_controls -%}
+          <div class="zv-na__controls">
+            <button type="button" class="zv-na__ctrl" data-zv-prev aria-label="Previous products">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" class="zv-na__ctrl" data-zv-next aria-label="Next products">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            {%- if section.settings.autoplay -%}
+              <button type="button" class="zv-na__ctrl zv-na__ctrl--toggle" data-zv-toggle aria-label="Pause auto-rotation">
+                <svg class="zv-na__icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <svg class="zv-na__icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>
+              </button>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
       </div>
 
-      <!-- Animated gold botanical ornament -->
-      {% if section.settings.show_ornament %}
-        <svg
-          class="zevvar-showcase__ornament"
-          viewBox="0 0 220 250"
-          fill="none"
-          aria-hidden="true"
-        >
-          <g stroke="currentColor" stroke-width="1.35"
-             stroke-linecap="round" stroke-linejoin="round">
+      {%- if section.settings.show_ornament -%}
+        <svg class="zv-na__ornament" viewBox="0 0 220 250" fill="none" aria-hidden="true" focusable="false">
+          <g stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
             <path d="M35 235C65 192 93 152 116 109S163 36 205 8"/>
             <path d="M75 180C43 173 24 150 19 124C45 131 67 151 75 180Z"/>
             <path d="M90 154C123 154 147 137 159 110C130 115 106 132 90 154Z"/>
@@ -85,103 +116,134 @@
             <path d="M49 88C74 109 91 132 101 157"/>
           </g>
         </svg>
-      {% endif %}
+      {%- endif -%}
     </div>
 
-    <!-- Collection cards -->
-    {% for block in section.blocks %}
-      {% assign collection = block.settings.collection %}
-      {% assign card_image = block.settings.image %}
+    <!-- Product cards -->
+    <div class="zv-na__stage" data-zv-stage>
+      {%- if product_list.size > 0 -%}
+        <ul class="zv-na__track" data-zv-track role="list">
+          {%- for product in product_list limit: desktop_count -%}
+            {%- liquid
+              assign published_seconds = product.published_at | date: '%s' | plus: 0
+              assign product_age = now_seconds | minus: published_seconds
+              assign is_new = false
+              if product_age <= badge_seconds
+                assign is_new = true
+              endif
+            -%}
+            <li class="zv-na__card{% if forloop.index > mobile_count %} zv-na__card--desktop-only{% endif %}">
+              <a class="zv-na__link" href="{{ product.url }}">
+                <div class="zv-na__media">
+                  {%- if product.featured_image != blank -%}
+                    {{
+                      product.featured_image
+                      | image_url: width: 1000
+                      | image_tag:
+                        class: 'zv-na__img zv-na__img--primary',
+                        loading: 'lazy',
+                        widths: '320, 480, 640, 800, 1000',
+                        sizes: '(max-width: 749px) 50vw, (max-width: 1099px) 26vw, 20vw',
+                        alt: product.featured_image.alt | default: product.title
+                    }}
+                    {%- if section.settings.show_hover_image and product.images.size > 1 -%}
+                      {{
+                        product.images[1]
+                        | image_url: width: 1000
+                        | image_tag:
+                          class: 'zv-na__img zv-na__img--hover',
+                          loading: 'lazy',
+                          widths: '320, 480, 640, 800, 1000',
+                          sizes: '(max-width: 749px) 50vw, (max-width: 1099px) 26vw, 20vw',
+                          alt: ''
+                      }}
+                    {%- endif -%}
+                  {%- else -%}
+                    {{ 'product-1' | placeholder_svg_tag: 'zv-na__img zv-na__img--primary' }}
+                  {%- endif -%}
+                </div>
 
-      {% if card_image == blank and collection != blank %}
-        {% assign card_image = collection.featured_image %}
-      {% endif %}
+                <div class="zv-na__overlay"></div>
 
-      {% assign card_title = block.settings.title %}
-      {% if card_title == blank and collection != blank %}
-        {% assign card_title = collection.title %}
-      {% endif %}
-      {% if card_title == blank %}
-        {% assign card_title = 'Explore Collection' %}
-      {% endif %}
+                {%- if section.settings.show_badge -%}
+                  {%- if product.available == false -%}
+                    <span class="zv-na__badge zv-na__badge--muted zv-na__reveal" style="--zv-i: 0">{{ section.settings.sold_out_label | escape }}</span>
+                  {%- elsif is_new -%}
+                    <span class="zv-na__badge zv-na__reveal" style="--zv-i: 0">{{ section.settings.badge_text | escape }}</span>
+                  {%- endif -%}
+                {%- endif -%}
 
-      {% assign card_url = block.settings.custom_link %}
-      {% if card_url == blank and collection != blank %}
-        {% assign card_url = collection.url %}
-      {% endif %}
+                <div class="zv-na__content">
+                  <h3 class="zv-na__title zv-na__reveal" style="--zv-i: 1">{{ product.title | escape }}</h3>
 
-      <a
-        class="zevvar-showcase__card"
-        href="{{ card_url | default: routes.all_products_collection_url }}"
-        aria-label="{{ card_title | escape }}"
-        {{ block.shopify_attributes }}
-      >
-        <div class="zevvar-showcase__image-wrap">
-          {% if card_image != blank %}
-            {{
-              card_image
-              | image_url: width: 1000
-              | image_tag:
-                class: 'zevvar-showcase__image',
-                loading: 'lazy',
-                widths: '320, 480, 640, 800, 1000',
-                sizes: '(max-width: 749px) 50vw, 25vw',
-                alt: card_title
-            }}
-          {% else %}
-            {{ 'collection-1' | placeholder_svg_tag: 'zevvar-showcase__placeholder' }}
-          {% endif %}
+                  {%- if section.settings.show_price -%}
+                    <p class="zv-na__price zv-na__reveal" style="--zv-i: 2">
+                      {%- if product.compare_at_price > product.price -%}
+                        <s class="zv-na__was">{{ product.compare_at_price | money }}</s>
+                      {%- endif -%}
+                      <span>
+                        {%- if product.price_varies -%}{{ section.settings.from_label | escape }} {% endif -%}
+                        {{- product.price | money -}}
+                      </span>
+                    </p>
+                  {%- endif -%}
 
-          <div class="zevvar-showcase__card-overlay"></div>
+                  {%- if section.settings.show_card_link -%}
+                    <span class="zv-na__cta zv-na__reveal" style="--zv-i: 3">
+                      {{ section.settings.card_link_label | escape }}
+                      <span class="zv-na__arrow" aria-hidden="true">→</span>
+                    </span>
+                  {%- endif -%}
+                </div>
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
 
-          <div class="zevvar-showcase__card-content">
-            <h3 class="zevvar-showcase__card-title">
-              {{ card_title | escape }}
-            </h3>
-
-            {% if section.settings.show_card_link %}
-              <span class="zevvar-showcase__card-link">
-                {{ section.settings.card_link_label | escape }}
-                <span class="zevvar-showcase__card-arrow" aria-hidden="true">→</span>
-              </span>
-            {% endif %}
-          </div>
+        <div class="zv-na__progress" aria-hidden="true"><span class="zv-na__bar" data-zv-bar></span></div>
+      {%- else -%}
+        <div class="zv-na__empty">
+          No products found. Choose a collection with products, or add products to your store.
         </div>
-      </a>
-    {% endfor %}
-
-    {% if section.blocks.size == 0 %}
-      <div class="zevvar-showcase__empty">
-        Add collection blocks in the Theme Editor to get started.
-      </div>
-    {% endif %}
+      {%- endif -%}
+    </div>
 
   </div>
-</section>
+</zevvar-arrivals>
 
 <style>
-  #zevvar-showcase-{{ section.id }} {
+  .zv-na {
+    display: block;
     width: 100%;
     overflow: hidden;
     background: var(--zv-burgundy);
+    --zv-visible: 3;
+    --zv-visible-fr: 3fr;
+    --zv-ease: cubic-bezier(.77, 0, .18, 1);
+    --zv-ease-out: cubic-bezier(.2, .7, .2, 1);
+    --zv-duration: 900ms;
+    --zv-dir: 1;
   }
 
-  #zevvar-showcase-{{ section.id }} *,
-  #zevvar-showcase-{{ section.id }} *::before,
-  #zevvar-showcase-{{ section.id }} *::after {
-    box-sizing: border-box;
+  @media screen and (min-width: 1100px) {
+    .zv-na { --zv-visible: 4; --zv-visible-fr: 4fr; }
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__grid {
+  .zv-na *,
+  .zv-na *::before,
+  .zv-na *::after { box-sizing: border-box; }
+
+  .zv-na__grid {
     display: grid;
     grid-template-columns:
-      minmax(0, {{ intro_width }}fr)
-      repeat({{ section.blocks.size }}, minmax(0, 1fr));
+      minmax(0, var(--zv-intro))
+      minmax(0, var(--zv-visible-fr));
     gap: var(--zv-gap);
-    min-height: {{ section.settings.desktop_height }}px;
+    min-height: var(--zv-height);
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__intro {
+  /* ---------- Intro ---------- */
+  .zv-na__intro {
     position: relative;
     display: flex;
     align-items: center;
@@ -193,14 +255,14 @@
     color: var(--zv-text);
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__intro-content {
+  .zv-na__intro-content {
     position: relative;
     z-index: 2;
     width: 100%;
     max-width: 490px;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__eyebrow {
+  .zv-na__eyebrow {
     margin: 0 0 12px;
     color: var(--zv-gold);
     font-size: clamp(13px, 1.1vw, 19px);
@@ -208,7 +270,7 @@
     letter-spacing: .025em;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__heading {
+  .zv-na__heading {
     margin: 0 0 18px;
     color: var(--zv-text);
     font-family: Georgia, "Times New Roman", serif;
@@ -218,7 +280,7 @@
     letter-spacing: -.025em;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__description {
+  .zv-na__description {
     max-width: 410px;
     margin: 0;
     color: var(--zv-text);
@@ -227,11 +289,9 @@
     opacity: .92;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__description p {
-    margin: 0;
-  }
+  .zv-na__description p { margin: 0; }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__button {
+  .zv-na__button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -250,19 +310,45 @@
     transition: background .25s ease, transform .25s ease;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__button:hover {
-    background: #fff;
-    transform: translateY(-2px);
+  .zv-na__button:hover { background: #fff; transform: translateY(-2px); }
+  .zv-na__button:focus-visible,
+  .zv-na__ctrl:focus-visible { outline: 2px solid var(--zv-gold); outline-offset: 3px; }
+  .zv-na__button svg { width: 18px; height: 18px; flex: 0 0 18px; }
+
+  /* Carousel controls (shown only while the carousel is running) */
+  .zv-na__controls {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 22px;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__button svg {
-    width: 18px;
-    height: 18px;
-    flex: 0 0 18px;
+  .zv-na.is-carousel .zv-na__controls { display: flex; }
+
+  .zv-na__ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--zv-gold);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--zv-gold);
+    cursor: pointer;
+    transition: background .25s ease, color .25s ease, transform .25s ease;
   }
 
-  /* The ornament pulses for a short time in each 4-second cycle. */
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__ornament {
+  .zv-na__ctrl:hover { background: var(--zv-gold); color: var(--zv-burgundy); }
+  .zv-na__ctrl:active { transform: scale(.94); }
+  .zv-na__ctrl svg { width: 18px; height: 18px; }
+  .zv-na__icon-play { display: none; }
+  .zv-na.is-user-paused .zv-na__icon-play { display: block; }
+  .zv-na.is-user-paused .zv-na__icon-pause { display: none; }
+
+  /* Ornament pulses briefly in each 4s cycle */
+  .zv-na__ornament {
     position: absolute;
     z-index: 1;
     top: -5%;
@@ -272,107 +358,149 @@
     color: var(--zv-gold);
     opacity: .62;
     pointer-events: none;
-    animation: zevvarOrnamentGlow-{{ section.id }} 4s ease-in-out infinite;
+    animation: zvOrnamentGlow 4s ease-in-out infinite;
   }
 
-  @keyframes zevvarOrnamentGlow-{{ section.id }} {
-    0%, 100% {
-      opacity: .42;
-      filter: drop-shadow(0 0 0 rgba(255, 220, 145, 0));
-    }
-    10% {
-      opacity: .8;
-      filter: drop-shadow(0 0 3px rgba(255, 220, 145, .5));
-    }
+  @keyframes zvOrnamentGlow {
+    0%, 100% { opacity: .42; filter: drop-shadow(0 0 0 rgba(255, 220, 145, 0)); }
+    10% { opacity: .8; filter: drop-shadow(0 0 3px rgba(255, 220, 145, .5)); }
     22% {
       opacity: 1;
-      filter:
-        drop-shadow(0 0 5px rgba(255, 220, 145, .9))
-        drop-shadow(0 0 14px rgba(255, 196, 100, .45));
+      filter: drop-shadow(0 0 5px rgba(255, 220, 145, .9)) drop-shadow(0 0 14px rgba(255, 196, 100, .45));
     }
-    38% {
-      opacity: .72;
-      filter: drop-shadow(0 0 3px rgba(255, 220, 145, .35));
-    }
-    52%, 90% {
-      opacity: .42;
-      filter: drop-shadow(0 0 0 rgba(255, 220, 145, 0));
-    }
+    38% { opacity: .72; filter: drop-shadow(0 0 3px rgba(255, 220, 145, .35)); }
+    52%, 90% { opacity: .42; filter: drop-shadow(0 0 0 rgba(255, 220, 145, 0)); }
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card {
+  /* ---------- Stage / track ---------- */
+  .zv-na__stage {
     position: relative;
-    display: block;
     min-width: 0;
-    min-height: 0;
+    overflow: hidden;
+    background: var(--zv-burgundy);
+  }
+
+  .zv-na__track {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: var(--zv-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: transform var(--zv-duration) var(--zv-ease);
+    will-change: transform;
+  }
+
+  .zv-na__card {
+    position: relative;
+    flex: 0 0 calc((100% - (var(--zv-visible) - 1) * var(--zv-gap)) / var(--zv-visible));
+    min-width: 0;
+    margin: 0;
+    padding: 0;
     overflow: hidden;
     background: #e8d8c5;
     color: var(--zv-card-title);
-    text-decoration: none;
     isolation: isolate;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__image-wrap {
+  /* Fewer products than visible slots: no carousel, cards share the width */
+  .zv-na.is-static .zv-na__card { flex: 1 1 0; }
+
+  .zv-na__link {
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    display: block;
+    color: inherit;
+    text-decoration: none;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__image,
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__placeholder {
+  .zv-na__link:focus-visible { outline: 2px solid var(--zv-gold); outline-offset: -4px; }
+
+  /* Media is wider than the card so the parallax drift never shows an edge */
+  .zv-na__media {
+    position: absolute;
+    inset: 0 -9%;
+  }
+
+  .zv-na__img {
+    position: absolute;
+    inset: 0;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: transform .65s cubic-bezier(.2, .7, .2, 1);
+    transition: transform .8s var(--zv-ease-out), opacity .6s ease;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card:hover .zevvar-showcase__image {
-    transform: scale(1.045);
+  .zv-na__img--hover { opacity: 0; }
+
+  @media (hover: hover) {
+    .zv-na__card:hover .zv-na__img--primary { transform: scale(1.05); }
+    .zv-na__card:hover .zv-na__img--hover { opacity: 1; transform: scale(1.05); }
+    .zv-na__card:hover .zv-na__arrow { transform: translateX(3px); background: #d4145a; }
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-overlay {
+  .zv-na__overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(24, 12, 12, .72) 0%,
-      rgba(24, 12, 12, .28) 29%,
-      rgba(24, 12, 12, 0) 64%
-    );
-    transition: background .3s ease;
+    background: linear-gradient(to top, rgba(24, 12, 12, .78) 0%, rgba(24, 12, 12, .3) 32%, rgba(24, 12, 12, 0) 66%);
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card:hover .zevvar-showcase__card-overlay {
-    background: linear-gradient(
-      to top,
-      rgba(24, 12, 12, .82) 0%,
-      rgba(24, 12, 12, .32) 35%,
-      rgba(24, 12, 12, .04) 75%
-    );
-  }
-
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-content {
+  .zv-na__badge {
     position: absolute;
-    z-index: 2;
-    right: 14px;
-    bottom: 20px;
+    z-index: 3;
+    top: 14px;
     left: 14px;
-    color: var(--zv-card-title);
+    padding: 5px 12px;
+    border-radius: 50px;
+    background: var(--zv-gold);
+    color: #3a0a1a;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    line-height: 1.3;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-title {
-    margin: 0 0 9px;
+  .zv-na__badge--muted { background: rgba(255, 255, 255, .85); color: #5a4a4a; }
+
+  .zv-na__content {
+    position: absolute;
+    z-index: 3;
+    right: 14px;
+    bottom: 22px;
+    left: 14px;
+  }
+
+  .zv-na__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0 0 6px;
     color: inherit;
     font-family: Georgia, "Times New Roman", serif;
-    font-size: clamp(17px, 1.55vw, 27px);
+    font-size: clamp(16px, 1.4vw, 24px);
     font-weight: 400;
-    line-height: 1.15;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, .22);
+    line-height: 1.18;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .25);
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-link {
+  .zv-na__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 9px;
+    margin: 0 0 10px;
+    color: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .zv-na__was { opacity: .7; }
+
+  .zv-na__cta {
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -381,7 +509,7 @@
     line-height: 1.3;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-arrow {
+  .zv-na__arrow {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -394,152 +522,433 @@
     transition: transform .25s ease, background .25s ease;
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__card:hover .zevvar-showcase__card-arrow {
-    transform: translateX(3px);
-    background: #d4145a;
+  .zv-na__empty { padding: 35px; color: var(--zv-text); }
+
+  /* Auto-rotation progress line along the bottom of the stage */
+  .zv-na__progress {
+    display: none;
+    position: absolute;
+    z-index: 6;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, .14);
   }
 
-  #zevvar-showcase-{{ section.id }} .zevvar-showcase__empty {
-    padding: 35px;
-    color: var(--zv-text);
-    background: var(--zv-burgundy);
+  .zv-na.is-carousel.is-autoplay .zv-na__progress { display: block; }
+
+  .zv-na__bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--zv-gold);
+    transform: scaleX(0);
+    transform-origin: left center;
   }
 
-  @media screen and (min-width: 750px) {
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__grid {
-      grid-template-columns:
-        minmax(0, {{ intro_width }}fr)
-        repeat({{ section.blocks.size }}, minmax(0, 1fr));
-    }
+  .zv-na__bar.is-running { animation: zvProgress var(--zv-interval) linear forwards; }
+
+  .zv-na.is-hovered .zv-na__bar,
+  .zv-na.is-focused .zv-na__bar,
+  .zv-na.is-user-paused .zv-na__bar,
+  .zv-na.is-offscreen .zv-na__bar { animation-play-state: paused; }
+
+  /* ---------- Motion ---------- */
+  /* Every card drifts slightly as the track slides (parallax) */
+  .zv-na.is-moving .zv-na__media { animation: zvDrift 1.1s var(--zv-ease-out); }
+
+  /* The card entering the window zooms in, gets a light sweep and staggered text */
+  .zv-na__card::after {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 35%;
+    background: linear-gradient(90deg, transparent, rgba(255, 226, 160, .38), transparent);
+    opacity: 0;
+    pointer-events: none;
   }
 
+  .zv-na__card.is-entering::after { animation: zvSheen 1.1s .3s ease-out; }
+  .zv-na__card.is-entering .zv-na__img--primary { animation: zvSettle 1.3s var(--zv-ease-out); }
+  .zv-na__card.is-entering .zv-na__reveal {
+    animation: zvRise .8s var(--zv-ease-out) both;
+    animation-delay: calc(.25s + var(--zv-i, 0) * .09s);
+  }
+
+  @keyframes zvDrift {
+    from { transform: translate3d(calc(7% * var(--zv-dir, 1)), 0, 0); }
+    to { transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes zvSettle {
+    from { transform: scale(1.28); }
+    to { transform: scale(1); }
+  }
+
+  @keyframes zvRise {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  @keyframes zvSheen {
+    from { opacity: 1; transform: translateX(-120%) skewX(-18deg); }
+    to { opacity: 1; transform: translateX(320%) skewX(-18deg); }
+  }
+
+  @keyframes zvProgress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* ---------- Mobile: static 2 x 2 grid ---------- */
   @media screen and (max-width: 749px) {
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .zv-na__grid {
+      grid-template-columns: minmax(0, 1fr);
       gap: 5px;
+      min-height: 0;
     }
 
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__intro {
-      grid-column: 1 / -1;
+    .zv-na__intro {
       min-height: 240px;
       padding: 32px 25px;
     }
 
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__intro-content {
-      max-width: 76%;
-    }
+    .zv-na__intro-content { max-width: 76%; }
+    .zv-na__eyebrow { margin-bottom: 9px; font-size: 13px; }
+    .zv-na__heading { margin-bottom: 12px; font-size: clamp(29px, 7vw, 40px); }
+    .zv-na__description { font-size: 13px; line-height: 1.5; }
 
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__eyebrow {
-      margin-bottom: 9px;
-      font-size: 13px;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__heading {
-      margin-bottom: 12px;
-      font-size: clamp(29px, 7vw, 40px);
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__description {
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__button {
+    .zv-na__button {
       margin-top: 17px;
       padding: 11px 17px;
       gap: 9px;
       font-size: 10px;
     }
 
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__ornament {
-      top: -5px;
-      right: -13px;
-      width: 145px;
-      opacity: .55;
+    .zv-na__ornament { top: -5px; right: -13px; width: 145px; opacity: .55; }
+
+    .zv-na__stage { position: static; overflow: visible; }
+
+    .zv-na__track {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      transform: none !important;
+      transition: none !important;
     }
 
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card {
-      min-height: {{ section.settings.mobile_card_height }}px;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-content {
-      right: 10px;
-      bottom: 13px;
-      left: 10px;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-title {
-      margin-bottom: 7px;
-      font-size: clamp(17px, 4.5vw, 22px);
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-link {
-      gap: 6px;
-      font-size: 11px;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-arrow {
-      width: 20px;
-      height: 20px;
-    }
+    .zv-na__card { min-height: var(--zv-mobile-h); }
+    .zv-na__card--desktop-only { display: none; }
+    .zv-na__media { inset: 0; }
+    .zv-na__controls,
+    .zv-na__progress { display: none !important; }
+    .zv-na__badge { top: 9px; left: 9px; padding: 4px 10px; font-size: 10px; }
+    .zv-na__content { right: 10px; bottom: 13px; left: 10px; }
+    .zv-na__title { margin-bottom: 5px; font-size: clamp(16px, 4.3vw, 21px); }
+    .zv-na__price { margin-bottom: 8px; font-size: 12px; }
+    .zv-na__cta { gap: 6px; font-size: 11px; }
+    .zv-na__arrow { width: 20px; height: 20px; }
   }
 
   @media screen and (max-width: 360px) {
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__intro {
-      padding: 27px 18px;
-      min-height: 225px;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__intro-content {
-      max-width: 82%;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card {
-      min-height: 205px;
-    }
-
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-content {
-      right: 8px;
-      left: 8px;
-    }
+    .zv-na__intro { padding: 27px 18px; min-height: 225px; }
+    .zv-na__intro-content { max-width: 82%; }
+    .zv-na__card { min-height: 205px; }
+    .zv-na__content { right: 8px; left: 8px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__ornament {
-      animation: none;
-    }
+    .zv-na__ornament,
+    .zv-na.is-moving .zv-na__media,
+    .zv-na__card.is-entering::after,
+    .zv-na__card.is-entering .zv-na__img--primary,
+    .zv-na__card.is-entering .zv-na__reveal { animation: none; }
 
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__image,
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__button,
-    #zevvar-showcase-{{ section.id }} .zevvar-showcase__card-arrow {
-      transition: none;
-    }
+    .zv-na__track,
+    .zv-na__img,
+    .zv-na__button,
+    .zv-na__ctrl,
+    .zv-na__arrow { transition: none; }
   }
 </style>
 
+<script>
+  (function () {
+    if (window.customElements.get('zevvar-arrivals')) return;
+
+    var DURATION = 900;
+
+    class ZevvarArrivals extends HTMLElement {
+      connectedCallback() {
+        this.track = this.querySelector('[data-zv-track]');
+        if (!this.track) return;
+
+        this.stage = this.querySelector('[data-zv-stage]');
+        this.bar = this.querySelector('[data-zv-bar]');
+        this.prevBtn = this.querySelector('[data-zv-prev]');
+        this.nextBtn = this.querySelector('[data-zv-next]');
+        this.toggleBtn = this.querySelector('[data-zv-toggle]');
+
+        this.originals = Array.prototype.slice.call(this.track.children);
+        this.count = this.originals.length;
+        this.index = 0;
+        this.step = 0;
+        this.busy = false;
+        this.carousel = false;
+        this.timers = [];
+        this.wantsAutoplay = this.dataset.autoplay === 'true';
+        this.mq = window.matchMedia('(min-width: 750px)');
+        this.rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        var self = this;
+        this.onMedia = function () { self.setup(); };
+        this.mq.addEventListener('change', this.onMedia);
+        this.rm.addEventListener('change', this.onMedia);
+
+        if (this.prevBtn) this.prevBtn.addEventListener('click', function () { self.go(-1); });
+        if (this.nextBtn) this.nextBtn.addEventListener('click', function () { self.go(1); });
+        if (this.toggleBtn) this.toggleBtn.addEventListener('click', function () { self.toggle(); });
+
+        if (this.bar) {
+          this.bar.addEventListener('animationend', function (e) {
+            if (e.animationName === 'zvProgress') self.go(1);
+          });
+        }
+
+        if (this.stage) {
+          this.stage.addEventListener('pointerenter', function (e) {
+            if (e.pointerType === 'mouse') self.classList.add('is-hovered');
+          });
+          this.stage.addEventListener('pointerleave', function () { self.classList.remove('is-hovered'); });
+          this.stage.addEventListener('focusin', function (e) { self.onFocusIn(e); });
+          this.stage.addEventListener('focusout', function () { self.classList.remove('is-focused'); });
+        }
+
+        if ('ResizeObserver' in window && this.stage) {
+          this.ro = new ResizeObserver(function () { self.measure(); });
+          this.ro.observe(this.stage);
+        }
+
+        if ('IntersectionObserver' in window) {
+          this.io = new IntersectionObserver(function (entries) {
+            self.classList.toggle('is-offscreen', !entries[0].isIntersecting);
+          });
+          this.io.observe(this);
+        }
+
+        this.setup();
+      }
+
+      disconnectedCallback() {
+        this.timers.forEach(clearTimeout);
+        clearTimeout(this.resetTimer);
+        if (this.mq) this.mq.removeEventListener('change', this.onMedia);
+        if (this.rm) this.rm.removeEventListener('change', this.onMedia);
+        if (this.ro) this.ro.disconnect();
+        if (this.io) this.io.disconnect();
+      }
+
+      later(fn, ms) {
+        this.timers.push(setTimeout(fn, ms));
+      }
+
+      setup() {
+        this.teardown();
+        this.visible = parseInt(getComputedStyle(this).getPropertyValue('--zv-visible'), 10) || 4;
+
+        var desktop = this.mq.matches;
+        this.classList.toggle('is-static', desktop && this.count <= this.visible);
+        if (!desktop || this.count <= this.visible) return;
+
+        this.carousel = true;
+        this.originals.slice(0, this.visible).forEach(function (li) {
+          var clone = li.cloneNode(true);
+          clone.classList.add('zv-na__card--clone');
+          clone.setAttribute('aria-hidden', 'true');
+          clone.setAttribute('inert', '');
+          Array.prototype.forEach.call(clone.querySelectorAll('a'), function (a) {
+            a.setAttribute('tabindex', '-1');
+          });
+          this.track.appendChild(clone);
+        }, this);
+
+        this.autoplay = this.wantsAutoplay && !this.rm.matches;
+        this.classList.add('is-carousel');
+        this.classList.toggle('is-autoplay', this.autoplay);
+        this.index = 0;
+        this.measure();
+        this.preload();
+        this.restartBar();
+      }
+
+      teardown() {
+        this.carousel = false;
+        this.busy = false;
+        this.timers.forEach(clearTimeout);
+        this.timers = [];
+        clearTimeout(this.resetTimer);
+        Array.prototype.forEach.call(this.track.querySelectorAll('.zv-na__card--clone'), function (n) { n.remove(); });
+        this.originals.forEach(function (el) { el.classList.remove('is-entering'); });
+        this.track.style.transform = '';
+        this.track.style.transition = '';
+        this.classList.remove('is-carousel', 'is-autoplay', 'is-moving', 'is-static');
+        if (this.bar) this.bar.classList.remove('is-running');
+      }
+
+      measure() {
+        if (!this.carousel) return;
+        var first = this.track.children[0];
+        var gap = parseFloat(getComputedStyle(this.track).columnGap) || 0;
+        this.step = first.getBoundingClientRect().width + gap;
+        this.setPos(false);
+      }
+
+      setPos(animate) {
+        var t = this.track;
+        if (animate) {
+          void t.offsetWidth;
+          t.style.transition = '';
+        } else {
+          t.style.transition = 'none';
+        }
+        t.style.transform = 'translate3d(' + (-this.index * this.step) + 'px,0,0)';
+        if (!animate) void t.offsetWidth;
+      }
+
+      preload() {
+        var imgs = this.track.querySelectorAll('img[loading="lazy"]');
+        var run = function () {
+          Array.prototype.forEach.call(imgs, function (img) { img.loading = 'eager'; });
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2000 });
+        else setTimeout(run, 1200);
+      }
+
+      normalize() {
+        clearTimeout(this.resetTimer);
+        if (this.index >= this.count) {
+          this.index -= this.count;
+          this.setPos(false);
+        }
+      }
+
+      go(dir) {
+        if (!this.carousel || this.busy) return;
+        this.busy = true;
+        var dur = this.rm.matches ? 0 : DURATION;
+        var self = this;
+
+        this.normalize();
+        this.style.setProperty('--zv-dir', dir);
+
+        if (dir > 0) {
+          this.index += 1;
+          this.setPos(true);
+          this.enter(this.index + this.visible - 1);
+        } else {
+          if (this.index === 0) {
+            this.index = this.count;
+            this.setPos(false);
+          }
+          this.index -= 1;
+          this.setPos(true);
+          this.enter(this.index);
+        }
+
+        this.pulse();
+        this.restartBar();
+
+        this.later(function () { self.busy = false; }, dur);
+        this.resetTimer = setTimeout(function () { self.normalize(); }, dur + 400);
+        this.timers.push(this.resetTimer);
+      }
+
+      enter(i) {
+        var el = this.track.children[i];
+        if (!el || this.rm.matches) return;
+        el.classList.remove('is-entering');
+        void el.offsetWidth;
+        el.classList.add('is-entering');
+        this.later(function () { el.classList.remove('is-entering'); }, 1700);
+      }
+
+      pulse() {
+        if (this.rm.matches) return;
+        var self = this;
+        this.classList.remove('is-moving');
+        void this.offsetWidth;
+        this.classList.add('is-moving');
+        this.later(function () { self.classList.remove('is-moving'); }, 1200);
+      }
+
+      restartBar() {
+        if (!this.bar) return;
+        this.bar.classList.remove('is-running');
+        if (!this.autoplay) return;
+        void this.bar.offsetWidth;
+        this.bar.classList.add('is-running');
+      }
+
+      toggle() {
+        var paused = this.classList.toggle('is-user-paused');
+        if (this.toggleBtn) {
+          this.toggleBtn.setAttribute(
+            'aria-label',
+            paused ? this.dataset.labelPlay : this.dataset.labelPause
+          );
+        }
+      }
+
+      onFocusIn(e) {
+        this.classList.add('is-focused');
+        if (!this.carousel) return;
+        var li = e.target.closest('.zv-na__card');
+        var idx = Array.prototype.indexOf.call(this.track.children, li);
+        if (idx > -1 && (idx < this.index || idx >= this.index + this.visible)) {
+          this.normalize();
+          this.index = idx;
+          this.setPos(false);
+        }
+        this.stage.scrollLeft = 0;
+      }
+    }
+
+    window.customElements.define('zevvar-arrivals', ZevvarArrivals);
+  })();
+</script>
+
 {% schema %}
 {
-  "name": "ZEVVAR collection",
+  "name": "ZEVVAR new arrivals",
   "tag": "section",
-  "class": "section-zevvar-collections",
+  "class": "section-zevvar-arrivals",
   "settings": [
+    {
+      "type": "header",
+      "content": "Introduction"
+    },
     {
       "type": "text",
       "id": "eyebrow",
       "label": "Small heading",
-      "default": "Our Collections"
+      "default": "Just Landed"
     },
     {
       "type": "textarea",
       "id": "heading",
       "label": "Main heading",
-      "default": "Embrace\nTimeless Beauty"
+      "default": "Fresh Arrivals,\nJust For You"
     },
     {
       "type": "richtext",
       "id": "description",
       "label": "Description",
-      "default": "<p>From classic elegance to modern minimalism, find the perfect piece for every occasion.</p>"
+      "default": "<p>Be the first to discover our newest designs, freshly added and handpicked for every occasion.</p>"
     },
     {
       "type": "checkbox",
@@ -551,17 +960,103 @@
       "type": "text",
       "id": "button_label",
       "label": "Button text",
-      "default": "Explore Collections"
+      "default": "Shop New Arrivals"
     },
     {
       "type": "url",
       "id": "button_link",
-      "label": "Button link"
+      "label": "Button link",
+      "info": "Leave empty to link to the selected collection (or all products)."
     },
     {
       "type": "checkbox",
       "id": "show_ornament",
       "label": "Show animated gold ornament",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Tip: set this collection's sort order to \"Date, new to old\". If empty, all products are used."
+    },
+    {
+      "type": "checkbox",
+      "id": "sort_newest",
+      "label": "Sort newest first",
+      "info": "Sorts by publish date, within the first 50 products of the collection.",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "desktop_count",
+      "label": "Products on desktop",
+      "min": 4,
+      "max": 10,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_count",
+      "label": "Products on mobile",
+      "min": 2,
+      "max": 6,
+      "step": 2,
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Product cards"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "New badge text",
+      "default": "New"
+    },
+    {
+      "type": "range",
+      "id": "badge_days",
+      "label": "Show \"New\" badge for",
+      "min": 7,
+      "max": 90,
+      "step": 1,
+      "default": 30,
+      "unit": "d"
+    },
+    {
+      "type": "text",
+      "id": "sold_out_label",
+      "label": "Sold out text",
+      "default": "Sold out"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show price",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "from_label",
+      "label": "Text before price when variants differ",
+      "default": "From"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_hover_image",
+      "label": "Show second image on hover",
       "default": true
     },
     {
@@ -575,6 +1070,36 @@
       "id": "card_link_label",
       "label": "Card link text",
       "default": "Shop Now"
+    },
+    {
+      "type": "header",
+      "content": "Desktop animation"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Auto-rotate products",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Time between moves",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "unit": "s"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_controls",
+      "label": "Show previous / next / pause buttons",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout"
     },
     {
       "type": "range",
@@ -598,7 +1123,7 @@
     {
       "type": "range",
       "id": "mobile_card_height",
-      "label": "Mobile collection card height",
+      "label": "Mobile product card height",
       "min": 170,
       "max": 360,
       "step": 10,
@@ -614,6 +1139,10 @@
       "step": 1,
       "default": 5,
       "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
     },
     {
       "type": "color",
@@ -636,56 +1165,13 @@
     {
       "type": "color",
       "id": "card_text_color",
-      "label": "Collection card text",
+      "label": "Product card text",
       "default": "#FFFFFF"
     }
   ],
-  "blocks": [
-    {
-      "type": "collection_card",
-      "name": "Collection card",
-      "settings": [
-        {
-          "type": "collection",
-          "id": "collection",
-          "label": "Choose collection"
-        },
-        {
-          "type": "image_picker",
-          "id": "image",
-          "label": "Custom card image",
-          "info": "Optional. If empty, the collection's featured image will be used."
-        },
-        {
-          "type": "text",
-          "id": "title",
-          "label": "Custom card title",
-          "info": "Optional. If empty, the collection title will be used."
-        },
-        {
-          "type": "url",
-          "id": "custom_link",
-          "label": "Custom destination",
-          "info": "Optional. Leave empty to link directly to the selected collection."
-        }
-      ]
-    }
-  ],
-  "max_blocks": 5,
   "presets": [
     {
-      "name": "ZEVVAR collection",
-      "blocks": [
-        {
-          "type": "collection_card"
-        },
-        {
-          "type": "collection_card"
-        },
-        {
-          "type": "collection_card"
-        }
-      ]
+      "name": "ZEVVAR new arrivals"
     }
   ]
 }
