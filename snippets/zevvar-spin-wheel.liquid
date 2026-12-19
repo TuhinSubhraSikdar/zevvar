@@ -98,6 +98,44 @@
   .zv-card-title { font-size: 14px; font-weight: 600; line-height: 1.3; margin: 0 0 4px; }
   .zv-card-price { font-size: 14px; margin: 0; }
   .zv-card-price s { opacity: .55; margin-left: 6px; }
+  /* ---- Floating launcher (always visible, bottom-right) ---- */
+  .zv-fab {
+    position: fixed; right: 18px; bottom: 18px; z-index: 99990;
+    display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer;
+    font-family: inherit;
+  }
+  .zv-fab.zv-hidden { display: none; }
+  .zv-fab-wrap { position: relative; display: block; width: 78px; height: 78px; flex: none; }
+  .zv-fab-wheel {
+    display: block; width: 100%; height: 100%; border-radius: 50%;
+    box-shadow: 0 8px 22px rgba(0,0,0,.4), 0 0 0 4px rgba(201,162,75,.3);
+    animation: zvSpinSlow 12s linear infinite;
+  }
+  .zv-fab-hub {
+    position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; transform: translate(-50%,-50%); z-index: 2;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3dc9a, var(--zv-gold) 60%, var(--zv-gold-dark));
+    border: 2.5px solid var(--zv-ivory); box-shadow: 0 2px 5px rgba(0,0,0,.35);
+  }
+  .zv-fab-pin {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; z-index: 3;
+    border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 16px solid var(--zv-maroon);
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.4));
+  }
+  .zv-fab-label {
+    background: var(--zv-maroon); color: var(--zv-ivory); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    font-weight: 600; padding: 8px 12px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.3); white-space: nowrap;
+    order: -1;
+  }
+  .zv-fab:hover .zv-fab-wheel { animation-duration: 2.5s; }
+  @keyframes zvSpinSlow { to { transform: rotate(360deg); } }
+  @media (max-width: 600px) {
+    .zv-fab { right: 12px; bottom: 12px; }
+    .zv-fab-wrap { width: 64px; height: 64px; }
+    .zv-fab-label { font-size: 10px; padding: 6px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .zv-fab-wheel { animation: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .zv-wheel { transition-duration: .01s; }
     .zv-modal, .zv-overlay.zv-open { animation: none; }
@@ -139,6 +177,15 @@
     </div>
   </div>
 </div>
+
+<button class="zv-fab" id="zv-fab" type="button" aria-label="Spin the Zevvar lucky colour wheel">
+  <span class="zv-fab-label">Know Your Day</span>
+  <span class="zv-fab-wrap">
+    <span class="zv-fab-pin"></span>
+    <svg class="zv-fab-wheel" id="zv-fab-wheel" viewBox="0 0 200 200" aria-hidden="true"></svg>
+    <span class="zv-fab-hub"></span>
+  </span>
+</button>
 
 {% raw %}
 <script>
@@ -192,6 +239,7 @@
   /* ============== HELPERS ============== */
   var $ = function (id) { return document.getElementById(id); };
   var overlay = $('zv-overlay');
+  var fab = $('zv-fab');
   if (!overlay) return;
 
   var pageType = (window.ShopifyAnalytics && ShopifyAnalytics.meta && ShopifyAnalytics.meta.page && ShopifyAnalytics.meta.page.pageType) || '';
@@ -268,6 +316,22 @@
              'style="letter-spacing:.04em;font-family:inherit">' + s.name.toUpperCase() + '</text>';
     });
     wheel.innerHTML = out;
+
+    // Mini wheel for the floating button: segments, gold rim, tick dots
+    var fw = $('zv-fab-wheel');
+    if (fw) {
+      var mini = '<circle cx="100" cy="100" r="100" fill="#c9a24b"/>';
+      SEGMENTS.forEach(function (s, i) {
+        var b0 = i * STEP, b1 = (i + 1) * STEP;
+        var q0 = polar(100, 100, 90, b0), q1 = polar(100, 100, 90, b1);
+        mini += '<path d="M100 100 L' + q0[0].toFixed(2) + ' ' + q0[1].toFixed(2) +
+                ' A90 90 0 0 1 ' + q1[0].toFixed(2) + ' ' + q1[1].toFixed(2) + ' Z" fill="' + s.color +
+                '" stroke="#fbf7ef" stroke-width="3"/>';
+        var d = polar(100, 100, 95.5, b0);
+        mini += '<circle cx="' + d[0].toFixed(2) + '" cy="' + d[1].toFixed(2) + '" r="2.6" fill="#fbf7ef"/>';
+      });
+      fw.innerHTML = mini;
+    }
   }
 
   /* ============== POPUP LOGIC ============== */
@@ -293,6 +357,7 @@
     spinView.style.display = ''; resultView.style.display = 'none';
     $('zv-spin').disabled = false;
     overlay.classList.add('zv-open'); overlay.setAttribute('aria-hidden', 'false');
+    if (fab) fab.classList.add('zv-hidden');
     ss('zv_count', String((parseInt(ss('zv_count') || '0', 10)) + 1));
     ss('zv_time', String(Date.now()));
     setTimeout(function () { $('zv-spin').focus(); }, 50);
@@ -300,6 +365,7 @@
   function close() {
     isOpen = false;
     overlay.classList.remove('zv-open'); overlay.setAttribute('aria-hidden', 'true');
+    if (fab) fab.classList.remove('zv-hidden');
   }
 
   function canShow() {
@@ -357,6 +423,9 @@
   }
 
   /* ============== EVENTS ============== */
+  // Floating launcher: always opens the wheel, ignoring cooldown/session limits
+  if (fab) fab.addEventListener('click', function () { open('page'); });
+
   $('zv-spin').addEventListener('click', spin);
   $('zv-close').addEventListener('click', close);
   $('zv-skip').addEventListener('click', close);
