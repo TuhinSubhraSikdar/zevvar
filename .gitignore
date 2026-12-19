@@ -1,0 +1,64 @@
+
+# ==========================================
+# ZEVVAR - Shopify Theme
+# ==========================================
+
+# Dependencies
+node_modules/
+vendor/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+.env.local
+.env.development
+.env.production
+
+# Shopify CLI local configuration
+.shopify/
+.shopifyignore
+
+# Local configuration files
+config/settings_data.local.json
+config/settings_schema.local.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.cache/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Python cache (if used for project utilities)
+__pycache__/
+*.py[cod]
+venv/
+.venv/
