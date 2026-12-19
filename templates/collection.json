@@ -98,6 +98,89 @@
         "padding-block-end": 48
       }
     },
+    "tss_shop_by_category_rings_fRCxQt": {
+      "type": "tss-shop-by-category-rings",
+      "blocks": {
+        "category_j8Mj7F": {
+          "type": "category",
+          "settings": {
+            "collection": "rings"
+          }
+        },
+        "category_6QkmLV": {
+          "type": "category",
+          "settings": {
+            "collection": "pendant-sets"
+          }
+        },
+        "category_tYpEFN": {
+          "type": "category",
+          "settings": {
+            "collection": "nose-rings"
+          }
+        },
+        "category_QUUVUB": {
+          "type": "category",
+          "settings": {
+            "collection": "necklace"
+          }
+        },
+        "category_MzQect": {
+          "type": "category",
+          "settings": {
+            "collection": "jewellery-sets"
+          }
+        },
+        "category_i6NrVz": {
+          "type": "category",
+          "settings": {
+            "collection": "bracelet-bangles"
+          }
+        },
+        "category_98hyxy": {
+          "type": "category",
+          "settings": {
+            "collection": "earrings"
+          }
+        },
+        "category_JQnqER": {
+          "type": "category",
+          "settings": {
+            "collection": "hand-harness"
+          }
+        },
+        "category_J38wDA": {
+          "type": "category",
+          "settings": {
+            "collection": "head-gears"
+          }
+        }
+      },
+      "block_order": [
+        "category_j8Mj7F",
+        "category_6QkmLV",
+        "category_tYpEFN",
+        "category_QUUVUB",
+        "category_MzQect",
+        "category_i6NrVz",
+        "category_98hyxy",
+        "category_JQnqER",
+        "category_J38wDA"
+      ],
+      "name": "TSS – Category Rings",
+      "settings": {
+        "heading": "SHOP BY CATEGORY",
+        "bg_color": "#dcc7a1",
+        "outer_ring_color": "#fff7fa",
+        "inner_ring_color": "#f7f7f7",
+        "dot_color": "#7e8f00",
+        "section_max_width": 1300,
+        "padding_top": 20,
+        "padding_bottom": 20,
+        "square_scale": 115,
+        "heading_gap": 15
+      }
+    },
     "main": {
       "type": "main-collection",
       "blocks": {
@@ -282,6 +365,7 @@
     }
   },
   "order": [
+    "tss_shop_by_category_rings_fRCxQt",
     "section",
     "main"
   ]

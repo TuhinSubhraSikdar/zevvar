@@ -1,0 +1,401 @@
+{%- comment -%}
+  ZEVVAR Lucky Colour Wheel
+  -------------------------
+  Install:
+    1. Online Store > Themes > ... > Edit code > Snippets > Add a new snippet > name it "zevvar-spin-wheel"
+    2. Paste this whole file and save.
+    3. In layout/theme.liquid, just above </body>, add:   {% render 'zevvar-spin-wheel' %}
+
+  What it does:
+    - Shows a popup with a colour wheel on: site load, search results page, and page changes
+      (with a cooldown + session limit so it never becomes annoying).
+    - The wheel lands on a gemstone colour -> shows a random quote for that colour,
+      a message for today's weekday, and a real product from your store matched to the colour.
+
+  Tweak colours in the :root block and behaviour in the CONFIG object below.
+{%- endcomment -%}
+
+{%- assign zv_sep = '' -%}
+<script type="application/json" id="zv-fallback-products">
+[
+{%- for product in collections['all'].products limit: 50 -%}
+  {%- if product.available and product.featured_image -%}
+    {{ zv_sep }}{"title":{{ product.title | json }},"url":{{ product.url | json }},"image":{{ product.featured_image | image_url: width: 480 | json }},"price":{{ product.price | divided_by: 100.0 | json }},"compare":{{ product.compare_at_price | divided_by: 100.0 | json }},"tags":{{ product.tags | json }},"type":{{ product.type | json }}}
+    {%- assign zv_sep = ',' -%}
+  {%- endif -%}
+{%- endfor -%}
+]
+</script>
+
+<style>
+  :root {
+    --zv-gold: #c9a24b;
+    --zv-gold-dark: #a57f2c;
+    --zv-maroon: #5a1a2b;
+    --zv-ivory: #fbf7ef;
+    --zv-ink: #2a1a16;
+    --zv-overlay: rgba(30, 12, 16, 0.62);
+  }
+  .zv-overlay {
+    position: fixed; inset: 0; z-index: 99999; display: none;
+    align-items: center; justify-content: center; padding: 16px;
+    background: var(--zv-overlay); backdrop-filter: blur(3px);
+    font-family: inherit;
+  }
+  .zv-overlay.zv-open { display: flex; animation: zvFade .35s ease; }
+  @keyframes zvFade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes zvRise { from { transform: translateY(18px) scale(.97); opacity: 0 } to { transform: none; opacity: 1 } }
+  .zv-modal {
+    position: relative; width: 100%; max-width: 420px; max-height: 94vh; overflow-y: auto;
+    background: var(--zv-ivory); color: var(--zv-ink); text-align: center;
+    border: 2px solid var(--zv-gold); border-radius: 18px;
+    box-shadow: 0 0 0 6px rgba(201,162,75,.18), 0 24px 60px rgba(0,0,0,.35);
+    padding: 26px 22px 24px; animation: zvRise .45s ease;
+  }
+  .zv-close {
+    position: absolute; top: 8px; right: 12px; border: 0; background: none;
+    font-size: 28px; line-height: 1; color: var(--zv-maroon); cursor: pointer; padding: 4px 8px;
+  }
+  .zv-eyebrow { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--zv-gold-dark); margin: 0 0 6px; }
+  .zv-title { font-family: var(--font-heading-family, Georgia, 'Times New Roman', serif); font-size: 24px; color: var(--zv-maroon); margin: 0 0 4px; font-weight: 600; }
+  .zv-sub { font-size: 14px; margin: 0 0 14px; opacity: .8; }
+  .zv-wheel-wrap { position: relative; width: 270px; height: 270px; max-width: 78vw; max-height: 78vw; margin: 6px auto 16px; }
+  .zv-pointer {
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%); z-index: 3;
+    width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent;
+    border-top: 26px solid var(--zv-maroon); filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+  }
+  .zv-wheel { width: 100%; height: 100%; border-radius: 50%; border: 5px solid var(--zv-gold);
+    box-shadow: 0 6px 18px rgba(0,0,0,.25), inset 0 0 0 3px #fff3; transition: transform 5s cubic-bezier(.12,.67,.1,1); }
+  .zv-hub {
+    position: absolute; top: 50%; left: 50%; width: 46px; height: 46px; transform: translate(-50%,-50%); z-index: 2;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3dc9a, var(--zv-gold) 60%, var(--zv-gold-dark));
+    border: 3px solid var(--zv-ivory); box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  }
+  .zv-btn {
+    display: inline-block; border: 0; cursor: pointer; text-decoration: none;
+    background: linear-gradient(180deg, #d8b45c, var(--zv-gold-dark)); color: #fff;
+    font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600;
+    padding: 13px 34px; border-radius: 999px; box-shadow: 0 4px 12px rgba(165,127,44,.45);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .zv-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(165,127,44,.55); }
+  .zv-btn[disabled] { opacity: .55; cursor: default; transform: none; }
+  .zv-btn-ghost { background: none; color: var(--zv-maroon); border: 1.5px solid var(--zv-maroon); box-shadow: none; padding: 10px 22px; font-size: 12px; margin-top: 10px; }
+  .zv-skip { display: block; margin: 12px auto 0; background: none; border: 0; font-size: 12px; color: #7a6a60; text-decoration: underline; cursor: pointer; }
+
+  .zv-result { display: none; }
+  .zv-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.2); }
+  .zv-colorname { font-family: var(--font-heading-family, Georgia, serif); font-size: 22px; color: var(--zv-maroon); margin: 0 0 8px; }
+  .zv-quote { font-family: var(--font-heading-family, Georgia, serif); font-style: italic; font-size: 17px; line-height: 1.5; margin: 0 0 10px; padding: 0 6px; }
+  .zv-day { font-size: 13px; color: var(--zv-gold-dark); margin: 0 0 16px; }
+  .zv-card {
+    display: flex; gap: 12px; align-items: center; text-align: left; text-decoration: none; color: inherit;
+    background: #fff; border: 1px solid #e9dcc0; border-radius: 12px; padding: 10px; margin-bottom: 14px;
+  }
+  .zv-card img { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; background: #f2ead8; }
+  .zv-card-label { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--zv-gold-dark); margin: 0 0 3px; }
+  .zv-card-title { font-size: 14px; font-weight: 600; line-height: 1.3; margin: 0 0 4px; }
+  .zv-card-price { font-size: 14px; margin: 0; }
+  .zv-card-price s { opacity: .55; margin-left: 6px; }
+  @media (prefers-reduced-motion: reduce) {
+    .zv-wheel { transition-duration: .01s; }
+    .zv-modal, .zv-overlay.zv-open { animation: none; }
+  }
+</style>
+
+<div class="zv-overlay" id="zv-overlay" role="dialog" aria-modal="true" aria-labelledby="zv-title" aria-hidden="true">
+  <div class="zv-modal">
+    <button class="zv-close" id="zv-close" aria-label="Close">&times;</button>
+
+    <div id="zv-spin-view">
+      <p class="zv-eyebrow" id="zv-eyebrow">Zevvar</p>
+      <h2 class="zv-title" id="zv-title">Spin for your lucky colour</h2>
+      <p class="zv-sub" id="zv-sub">Discover today's quote &amp; the jewellery made for it.</p>
+      <div class="zv-wheel-wrap">
+        <div class="zv-pointer"></div>
+        <svg class="zv-wheel" id="zv-wheel" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="zv-hub"></div>
+      </div>
+      <button class="zv-btn" id="zv-spin">Spin</button>
+      <button class="zv-skip" id="zv-skip">No thanks</button>
+    </div>
+
+    <div class="zv-result" id="zv-result">
+      <p class="zv-eyebrow">Your colour today</p>
+      <h3 class="zv-colorname"><span class="zv-swatch" id="zv-swatch"></span><span id="zv-colorname"></span></h3>
+      <p class="zv-quote" id="zv-quote"></p>
+      <p class="zv-day" id="zv-day"></p>
+      <a class="zv-card" id="zv-card" href="#">
+        <img id="zv-img" alt="" loading="lazy">
+        <div>
+          <p class="zv-card-label">Picked for you</p>
+          <p class="zv-card-title" id="zv-ptitle"></p>
+          <p class="zv-card-price" id="zv-pprice"></p>
+        </div>
+      </a>
+      <a class="zv-btn" id="zv-view" href="#">View this piece</a><br>
+      <button class="zv-btn zv-btn-ghost" id="zv-again">Spin again</button>
+    </div>
+  </div>
+</div>
+
+{% raw %}
+<script>
+(function () {
+  'use strict';
+
+  /* ================= CONFIG ================= */
+  var CONFIG = {
+    firstDelayMs: 3500,        // wait after first page load
+    pageChangeDelayMs: 1800,   // wait after moving to another page
+    cooldownMs: 90 * 1000,     // minimum gap between two popups
+    maxPerSession: 4,          // max popups per browser session
+    triggerOnLoad: true,
+    triggerOnSearch: true,     // search results page
+    triggerOnPageChange: true, // every new page (and AJAX/pushState navigation)
+    skipPageTypes: ['cart', 'customers/login', 'customers/account', 'customers/register', 'customers/order', 'customers/addresses'],
+    spinAgainAllowed: true
+  };
+
+  /* ============== WHEEL DATA ============== */
+  var SEGMENTS = [
+    { name: 'Ruby Red',     color: '#9b111e', text: '#fff',    keys: ['ruby','red','kundan','polki','bridal'],
+      quotes: ['Be bold enough to shine before anyone applauds.', 'Your courage is the loudest thing you wear.', 'Passion is the first jewel; everything else is decoration.', 'Walk in like the room was waiting for you.'] },
+    { name: 'Emerald Green', color: '#0f7a5a', text: '#fff',   keys: ['emerald','green','kundan','meenakari','stone'],
+      quotes: ['Grow quietly, then bloom unforgettably.', 'Good things take root before they take flight.', 'Fresh starts look beautiful on you.', 'Abundance follows those who keep growing.'] },
+    { name: 'Pearl White',  color: '#efe6d6', text: '#5a1a2b', keys: ['pearl','choker','moti','drop'],
+      quotes: ['Grace is a pearl: made slowly, loved forever.', 'Calm is the most elegant accessory.', 'Beauty that whispers is the kind that stays.', 'Be soft in heart, strong in shine.'] },
+    { name: 'Royal Gold',   color: '#c9a24b', text: '#3b2a08', keys: ['gold','golden','hoop','jhumka','royal'],
+      quotes: ['Your worth was never up for negotiation.', 'Gold doesn\'t ask permission to glow.', 'Dress like the best chapter is today.', 'Some stories are written in gold. Yours is one.'] },
+    { name: 'Sapphire Blue', color: '#1f3a8a', text: '#fff',   keys: ['sapphire','blue','crystal','stone','pave'],
+      quotes: ['Stay deep, stay clear, stay unshakeable.', 'Trust the quiet confidence inside you.', 'Dream wide as the sky and wear it well.', 'Clarity looks stunning on you.'] },
+    { name: 'Rose Gold',    color: '#d99a8b', text: '#4a1d16', keys: ['rose','floral','stud','pendant','blossom','crystal'],
+      quotes: ['Love yourself first; the sparkle follows.', 'Soft hearts make the strongest magic.', 'Romance is just self-love dressed up.', 'Little joys, worn daily, make a beautiful life.'] },
+    { name: 'Amethyst',     color: '#6b3fa0', text: '#fff',    keys: ['amethyst','purple','quartz','tanzanite','swarovski','crystal'],
+      quotes: ['Magic belongs to those who believe in it.', 'Be a little mysterious, a lot unforgettable.', 'Your intuition is your best jewel.', 'Imagination is the rarest gemstone.'] },
+    { name: 'Silver Moon',  color: '#8d949c', text: '#fff',    keys: ['silver','oxidised','oxidized','noori','tribal','polish'],
+      quotes: ['Simple is the loudest kind of style.', 'Moonlight never rushes, yet it lights the night.', 'Understated, never unnoticed.', 'Be effortless. Be everything.'] }
+  ];
+
+  /* Lucky colour + tagline per weekday (0 = Sunday) */
+  var DAYS = [
+    { name: 'Sunday',    seg: 'Pearl White',   line: 'Slow down, pearl day. Today is for calm and grace.' },
+    { name: 'Monday',    seg: 'Silver Moon',   line: 'A clean, silver start to a brand-new week.' },
+    { name: 'Tuesday',   seg: 'Ruby Red',      line: 'Tuesday has courage written all over it.' },
+    { name: 'Wednesday', seg: 'Emerald Green', line: 'Midweek is for growth. Keep blooming.' },
+    { name: 'Thursday',  seg: 'Royal Gold',    line: 'Thursday brings golden luck your way.' },
+    { name: 'Friday',    seg: 'Rose Gold',     line: 'Friday feelings: love, plans and sparkle.' },
+    { name: 'Saturday',  seg: 'Sapphire Blue', line: 'Saturday calls for something a little extra.' }
+  ];
+
+  /* ============== HELPERS ============== */
+  var $ = function (id) { return document.getElementById(id); };
+  var overlay = $('zv-overlay');
+  if (!overlay) return;
+
+  var pageType = (window.ShopifyAnalytics && ShopifyAnalytics.meta && ShopifyAnalytics.meta.page && ShopifyAnalytics.meta.page.pageType) || '';
+  var path = location.pathname;
+
+  function ss(key, val) {
+    try { if (val === undefined) return sessionStorage.getItem(key); sessionStorage.setItem(key, val); } catch (e) {}
+    return null;
+  }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  var products = [];
+  var productsReady = false;
+
+  function normalise(p) {
+    return { title: p.title, url: p.url, image: p.image, price: p.price, compare: p.compare,
+             hay: (p.title + ' ' + (p.tags || []).join(' ') + ' ' + (p.type || '')).toLowerCase() };
+  }
+  function loadProducts() {
+    var fallback = [];
+    try { fallback = JSON.parse($('zv-fallback-products').textContent).map(normalise); } catch (e) {}
+    products = fallback; productsReady = true;
+    if (!window.fetch) return;
+    fetch('/products.json?limit=250').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+      var list = (d.products || []).filter(function (p) {
+        return p.images && p.images.length && p.variants.some(function (v) { return v.available; });
+      }).map(function (p) {
+        var v = p.variants[0];
+        return normalise({ title: p.title, url: '/products/' + p.handle, image: p.images[0].src,
+          price: parseFloat(v.price), compare: v.compare_at_price ? parseFloat(v.compare_at_price) : null,
+          tags: Array.isArray(p.tags) ? p.tags : String(p.tags || '').split(','), type: p.product_type });
+      });
+      if (list.length) products = list;
+    }).catch(function () {});
+  }
+
+  function money(n) {
+    var cur = (window.Shopify && Shopify.currency && Shopify.currency.active) || 'INR';
+    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(n); }
+    catch (e) { return 'Rs. ' + Math.round(n); }
+  }
+
+  function matchProduct(seg) {
+    if (!products.length) return null;
+    var last = ss('zv_last_product');
+    var scored = products.map(function (p) {
+      var s = 0;
+      seg.keys.forEach(function (k) { if (p.hay.indexOf(k) > -1) s += 1; });
+      return { p: p, s: s };
+    });
+    var best = Math.max.apply(null, scored.map(function (x) { return x.s; }));
+    var pool = scored.filter(function (x) { return best > 0 ? x.s >= Math.max(1, best - 1) : true; })
+                     .map(function (x) { return x.p; });
+    var fresh = pool.filter(function (p) { return p.url !== last; });
+    return pick(fresh.length ? fresh : pool);
+  }
+
+  /* ============== WHEEL DRAWING ============== */
+  var wheel = $('zv-wheel');
+  var N = SEGMENTS.length, STEP = 360 / N;
+  function polar(cx, cy, r, deg) { var a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }
+  function drawWheel() {
+    var out = '';
+    SEGMENTS.forEach(function (s, i) {
+      var a0 = i * STEP, a1 = (i + 1) * STEP;
+      var p0 = polar(100, 100, 100, a0), p1 = polar(100, 100, 100, a1);
+      out += '<path d="M100 100 L' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) +
+             ' A100 100 0 0 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2) + ' Z" fill="' + s.color +
+             '" stroke="#fbf7ef" stroke-width="1.2"/>';
+      var mid = a0 + STEP / 2, tp = polar(100, 100, 66, mid);
+      out += '<text x="' + tp[0].toFixed(2) + '" y="' + tp[1].toFixed(2) + '" fill="' + s.text +
+             '" font-size="8.6" font-weight="700" text-anchor="middle" dominant-baseline="middle" ' +
+             'transform="rotate(' + (mid - 90) + ' ' + tp[0].toFixed(2) + ' ' + tp[1].toFixed(2) + ')" ' +
+             'style="letter-spacing:.04em;font-family:inherit">' + s.name.toUpperCase() + '</text>';
+    });
+    wheel.innerHTML = out;
+  }
+
+  /* ============== POPUP LOGIC ============== */
+  var rotation = 0, spinning = false, isOpen = false;
+  var spinView = $('zv-spin-view'), resultView = $('zv-result');
+  var today = DAYS[new Date().getDay()];
+
+  function setCopy(trigger) {
+    var t = {
+      load:   ['Welcome to Zevvar', 'Spin for your lucky colour', 'Happy ' + today.name + '! Get a quote and jewellery picked for you.'],
+      search: ['Still searching?',  'Let the wheel help you choose', 'Spin and we will match a piece to your mood.'],
+      page:   ['A little sparkle break', 'Spin for today\'s colour', 'A quote and a jewellery pick, just for ' + today.name + '.']
+    }[trigger] || [];
+    $('zv-eyebrow').textContent = t[0] || 'Zevvar';
+    $('zv-title').textContent = t[1] || 'Spin for your lucky colour';
+    $('zv-sub').textContent = t[2] || '';
+  }
+
+  function open(trigger) {
+    if (isOpen) return;
+    isOpen = true;
+    setCopy(trigger);
+    spinView.style.display = ''; resultView.style.display = 'none';
+    $('zv-spin').disabled = false;
+    overlay.classList.add('zv-open'); overlay.setAttribute('aria-hidden', 'false');
+    ss('zv_count', String((parseInt(ss('zv_count') || '0', 10)) + 1));
+    ss('zv_time', String(Date.now()));
+    setTimeout(function () { $('zv-spin').focus(); }, 50);
+  }
+  function close() {
+    isOpen = false;
+    overlay.classList.remove('zv-open'); overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  function canShow() {
+    if (isOpen) return false;
+    if (CONFIG.skipPageTypes.indexOf(pageType) > -1) return false;
+    if (/^\/(cart|checkout|account)/.test(path)) return false;
+    if (/[?&]zvspin=1/.test(location.search)) return true; // force for testing
+    var count = parseInt(ss('zv_count') || '0', 10);
+    var last = parseInt(ss('zv_time') || '0', 10);
+    if (count >= CONFIG.maxPerSession) return false;
+    if (Date.now() - last < CONFIG.cooldownMs) return false;
+    return true;
+  }
+  function schedule(trigger, delay) {
+    setTimeout(function () { if (canShow()) open(trigger); }, delay);
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true; $('zv-spin').disabled = true;
+    var idx = Math.floor(Math.random() * N);
+    var jitter = (Math.random() - 0.5) * STEP * 0.6;
+    var target = 360 * 6 - (idx * STEP + STEP / 2) + jitter;
+    rotation = Math.ceil(rotation / 360) * 360 + target;
+    wheel.style.transform = 'rotate(' + rotation + 'deg)';
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function () { spinning = false; showResult(idx); }, reduce ? 60 : 5200);
+  }
+
+  function showResult(idx) {
+    var seg = SEGMENTS[idx];
+    var prod = matchProduct(seg);
+    $('zv-swatch').style.background = seg.color;
+    $('zv-colorname').textContent = seg.name;
+    $('zv-quote').textContent = '\u201C' + pick(seg.quotes) + '\u201D';
+    var luck = seg.name === today.seg ? ' It is also ' + today.name + '\u2019s lucky colour!' : '';
+    $('zv-day').textContent = today.line + luck;
+
+    var card = $('zv-card'), view = $('zv-view');
+    if (prod) {
+      ss('zv_last_product', prod.url);
+      card.style.display = 'flex'; view.style.display = 'inline-block';
+      card.href = prod.url; view.href = prod.url;
+      $('zv-img').src = prod.image; $('zv-img').alt = prod.title;
+      $('zv-ptitle').textContent = prod.title;
+      var pr = $('zv-pprice'); pr.textContent = money(prod.price);
+      if (prod.compare && prod.compare > prod.price) {
+        var s = document.createElement('s'); s.textContent = money(prod.compare); pr.appendChild(s);
+      }
+    } else {
+      card.style.display = 'none'; view.style.display = 'inline-block'; view.href = '/collections/all';
+    }
+    $('zv-again').style.display = CONFIG.spinAgainAllowed ? '' : 'none';
+    spinView.style.display = 'none'; resultView.style.display = 'block';
+  }
+
+  /* ============== EVENTS ============== */
+  $('zv-spin').addEventListener('click', spin);
+  $('zv-close').addEventListener('click', close);
+  $('zv-skip').addEventListener('click', close);
+  $('zv-again').addEventListener('click', function () {
+    resultView.style.display = 'none'; spinView.style.display = '';
+    $('zv-spin').disabled = false; setCopy('page');
+  });
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) close(); });
+
+  /* ============== TRIGGERS ============== */
+  drawWheel();
+  loadProducts();
+
+  var isFirstVisit = !ss('zv_seen');
+  ss('zv_seen', '1');
+
+  if (pageType === 'search' || /^\/search/.test(path)) {
+    if (CONFIG.triggerOnSearch) schedule('search', CONFIG.pageChangeDelayMs);
+  } else if (isFirstVisit) {
+    if (CONFIG.triggerOnLoad) schedule('load', CONFIG.firstDelayMs);
+  } else if (CONFIG.triggerOnPageChange) {
+    schedule('page', CONFIG.pageChangeDelayMs);
+  }
+
+  // Themes that navigate without a full reload (AJAX / pushState)
+  if (CONFIG.triggerOnPageChange) {
+    var lastPath = path;
+    var onNav = function () {
+      if (location.pathname === lastPath) return;
+      lastPath = location.pathname; path = lastPath;
+      schedule(/^\/search/.test(path) ? 'search' : 'page', CONFIG.pageChangeDelayMs);
+    };
+    ['pushState', 'replaceState'].forEach(function (m) {
+      var orig = history[m];
+      history[m] = function () { var r = orig.apply(this, arguments); setTimeout(onNav, 0); return r; };
+    });
+    window.addEventListener('popstate', onNav);
+  }
+})();
+</script>
+{% endraw %}

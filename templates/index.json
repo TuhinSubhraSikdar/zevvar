@@ -106,7 +106,7 @@
         "full_frame_on_mobile": false,
         "slideshow_gap": 12,
         "corner_radius": 0,
-        "slide_height": "small",
+        "slide_height": "large",
         "content_position": "on-media",
         "color_scheme": "",
         "icons_style": "arrows_large",
@@ -116,89 +116,6 @@
         "autoplay_speed": 3,
         "padding-block-start": 0,
         "padding-block-end": 0
-      }
-    },
-    "tss_shop_by_category_rings_3TMhQE": {
-      "type": "tss-shop-by-category-rings",
-      "blocks": {
-        "category_8nJ6QR": {
-          "type": "category",
-          "settings": {
-            "collection": "rings"
-          }
-        },
-        "category_xxB3qK": {
-          "type": "category",
-          "settings": {
-            "collection": "pendant-sets"
-          }
-        },
-        "category_B8FCfR": {
-          "type": "category",
-          "settings": {
-            "collection": "nose-rings"
-          }
-        },
-        "category_8crEU4": {
-          "type": "category",
-          "settings": {
-            "collection": "necklace"
-          }
-        },
-        "category_CRGQ7n": {
-          "type": "category",
-          "settings": {
-            "collection": "jewellery-sets"
-          }
-        },
-        "category_4JJYw3": {
-          "type": "category",
-          "settings": {
-            "collection": "bracelet-bangles"
-          }
-        },
-        "category_HqpgbK": {
-          "type": "category",
-          "settings": {
-            "collection": "earrings"
-          }
-        },
-        "category_EdiAfX": {
-          "type": "category",
-          "settings": {
-            "collection": "hand-harness"
-          }
-        },
-        "category_aMxMRw": {
-          "type": "category",
-          "settings": {
-            "collection": "head-gears"
-          }
-        }
-      },
-      "block_order": [
-        "category_8nJ6QR",
-        "category_xxB3qK",
-        "category_B8FCfR",
-        "category_8crEU4",
-        "category_CRGQ7n",
-        "category_4JJYw3",
-        "category_HqpgbK",
-        "category_EdiAfX",
-        "category_aMxMRw"
-      ],
-      "name": "TSS – Category Rings",
-      "settings": {
-        "heading": "SHOP BY CATEGORY",
-        "bg_color": "#dcc7a1",
-        "outer_ring_color": "#fff7fa",
-        "inner_ring_color": "#f7f7f7",
-        "dot_color": "#7e8f00",
-        "section_max_width": 1300,
-        "padding_top": 20,
-        "padding_bottom": 20,
-        "square_scale": 115,
-        "heading_gap": 15
       }
     },
     "product_list_themegen": {
@@ -1201,67 +1118,41 @@
         "padding-block-end": 48
       }
     },
-    "zevvar_collections_showcase_3cyrrq": {
+    "zevvar_collections_showcase_4nTiyH": {
       "type": "zevvar-collections-showcase",
-      "blocks": {
-        "collection_card_pdPa87": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "pendant-sets",
-            "title": "",
-            "custom_link": ""
-          }
-        },
-        "collection_card_tiGknr": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "bracelet-bangles",
-            "title": "",
-            "custom_link": ""
-          }
-        },
-        "collection_card_djBGR3": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "earrings",
-            "title": "",
-            "custom_link": ""
-          }
-        },
-        "collection_card_KnVF8F": {
-          "type": "collection_card",
-          "settings": {
-            "collection": "jewellery-sets",
-            "title": "",
-            "custom_link": ""
-          }
-        }
-      },
-      "block_order": [
-        "collection_card_pdPa87",
-        "collection_card_tiGknr",
-        "collection_card_djBGR3",
-        "collection_card_KnVF8F"
-      ],
-      "name": "ZEVVAR collection",
+      "name": "ZEVVAR new arrivals",
       "settings": {
-        "eyebrow": "Our Collections",
-        "heading": "Embrace\nTimeless Beauty",
-        "description": "<p>From classic elegance to modern minimalism, find the perfect piece for every occasion.</p>",
+        "eyebrow": "Just Landed",
+        "heading": "Fresh Arrivals,\nJust For You",
+        "description": "<p>Be the first to discover our newest designs, freshly added and handpicked for every occasion.</p>",
         "show_button": true,
-        "button_label": "Explore Collections",
+        "button_label": "Shop New Arrivals",
         "button_link": "shopify://collections",
         "show_ornament": true,
+        "collection": "all-products",
+        "sort_newest": true,
+        "desktop_count": 10,
+        "mobile_count": 4,
+        "show_badge": true,
+        "badge_text": "New",
+        "badge_days": 30,
+        "sold_out_label": "Sold out",
+        "show_price": true,
+        "from_label": "From",
+        "show_hover_image": true,
         "show_card_link": true,
         "card_link_label": "Shop Now",
-        "intro_width": 2,
-        "desktop_height": 400,
+        "autoplay": true,
+        "autoplay_speed": 2,
+        "show_controls": true,
+        "intro_width": 3,
+        "desktop_height": 320,
         "mobile_card_height": 230,
         "card_gap": 5,
-        "background_color": "#79052e",
-        "gold_color": "#c9a15a",
-        "text_color": "#f7f2e8",
-        "card_text_color": "#ffffff"
+        "background_color": "#79052E",
+        "gold_color": "#C9A15A",
+        "text_color": "#F7F2E8",
+        "card_text_color": "#FFFFFF"
       }
     },
     "product_hotspots_pQeAgt": {
@@ -2057,12 +1948,11 @@
   },
   "order": [
     "slideshow_cgNCJw",
-    "tss_shop_by_category_rings_3TMhQE",
     "product_list_themegen",
     "collection_list_ARGnWA",
     "section_6Ff4pa",
     "section_TLDzjV",
-    "zevvar_collections_showcase_3cyrrq",
+    "zevvar_collections_showcase_4nTiyH",
     "product_hotspots_pQeAgt",
     "product_list_6GNWNW",
     "ss_instafeed_2_AfpDUY",
