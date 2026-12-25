@@ -1,0 +1,211 @@
+{%- liquid
+  assign sid = section.id
+  assign s = section.settings
+-%}
+
+<style>
+  .cgs-{{ sid }} {
+    padding-block: {{ s.padding_top }}px {{ s.padding_bottom }}px;
+    --cgs-cols: {{ s.columns_desktop }};
+    --cgs-gap: {{ s.gap }}px;
+  }
+  .cgs-{{ sid }} .cgs-wrap { max-width: 1600px; margin-inline: auto; padding-inline: clamp(12px, 2.6vw, 40px); }
+  .cgs-{{ sid }} .cgs-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+  .cgs-{{ sid }} .cgs-head h2 { margin: 0; }
+  .cgs-{{ sid }} .cgs-pause { font: inherit; font-size: .85rem; color: inherit; background: none; border: 1px solid currentColor; border-radius: 99px; padding: 6px 14px; cursor: pointer; margin-left: auto; }
+  .cgs-{{ sid }} .cgs-grid { display: grid; grid-template-columns: repeat(var(--cgs-cols), minmax(0, 1fr)); gap: var(--cgs-gap); }
+  .cgs-{{ sid }} .cgs-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: {{ s.radius }}px; color: inherit; text-decoration: none; isolation: isolate; }
+  .cgs-{{ sid }} .cgs-tile:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .cgs-{{ sid }} .cgs-slide { position: absolute; inset: 0; transform: translateX(100%); visibility: hidden; }
+  .cgs-{{ sid }} .cgs-slide img, .cgs-{{ sid }} .cgs-slide svg { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.18); }
+  .cgs-{{ sid }} .cgs-slide.is-active { transform: none; visibility: visible; z-index: 2; }
+  .cgs-{{ sid }} .cgs-slide.is-active img, .cgs-{{ sid }} .cgs-slide.is-active svg { transform: none; }
+  .cgs-{{ sid }} .cgs-slide.is-leaving { transform: translateX(-35%); visibility: visible; z-index: 1; }
+  .cgs-{{ sid }} .is-ready .cgs-slide.is-active,
+  .cgs-{{ sid }} .is-ready .cgs-slide.is-leaving { transition: transform .9s cubic-bezier(.77, 0, .18, 1); }
+  .cgs-{{ sid }} .is-ready .cgs-slide img { transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+  .cgs-{{ sid }} .cgs-name { position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); padding: 4px 10px; border-radius: 4px; font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cgs-{{ sid }} .cgs-label { position: absolute; z-index: 3; right: 10px; bottom: 10px; max-width: calc(100% - 20px); padding: 6px 14px; border-radius: 4px; font-size: .9rem; }
+  .cgs-{{ sid }} .cgs-dots { position: absolute; z-index: 3; left: 12px; bottom: 6px; display: flex; gap: 5px; }
+  .cgs-{{ sid }} .cgs-dots i { width: 6px; height: 6px; border-radius: 99px; background: #fff; box-shadow: 0 0 3px #0009; opacity: .6; transition: width .4s, opacity .4s; }
+  .cgs-{{ sid }} .cgs-dots i.is-active { width: 18px; opacity: 1; }
+
+  @media (max-width: 989px) {
+    .cgs-{{ sid }} .cgs-grid { grid-template-columns: repeat({{ s.columns_desktop | at_most: 3 }}, minmax(0, 1fr)); }
+  }
+  @media (max-width: 749px) {
+    .cgs-{{ sid }} .cgs-grid { grid-template-columns: repeat({{ s.columns_mobile }}, minmax(0, 1fr)); gap: {{ s.gap | at_most: 10 }}px; }
+    .cgs-{{ sid }} .cgs-label { font-size: .75rem; padding: 4px 8px; right: 6px; bottom: 6px; }
+    .cgs-{{ sid }} .cgs-name, .cgs-{{ sid }} .cgs-dots { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cgs-{{ sid }} .cgs-slide, .cgs-{{ sid }} .cgs-slide img { transition: none !important; }
+    .cgs-{{ sid }} .cgs-pause { display: none; }
+  }
+</style>
+
+<div class="cgs-{{ sid }} color-{{ s.color_scheme }} gradient">
+  <cgs-showcase class="cgs-wrap" data-speed="{{ s.speed }}" data-autoplay="{{ s.autoplay }}" style="display:block">
+    <div class="cgs-head">
+      {%- if s.heading != blank -%}<h2>{{ s.heading | escape }}</h2>{%- endif -%}
+      {%- if s.autoplay -%}<button type="button" class="cgs-pause" aria-pressed="false">Pause</button>{%- endif -%}
+    </div>
+
+    <div class="cgs-grid">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign col = block.settings.collection
+          assign title = block.settings.title | default: col.title | default: 'Choose a collection'
+          assign latest = col.products | sort: 'created_at' | reverse
+          assign shown = 0
+        -%}
+        <a class="cgs-tile" href="{{ col.url | default: '#' }}" aria-label="{{ title | escape }}" {{ block.shopify_attributes }}>
+          {%- for product in latest -%}
+            {%- if shown >= s.product_count -%}{%- break -%}{%- endif -%}
+            {%- if product.featured_image == blank -%}{%- continue -%}{%- endif -%}
+            <div class="cgs-slide{% if shown == 0 %} is-active{% endif %}">
+              {{ product.featured_image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '300,450,600,800,1000', sizes: '(max-width: 749px) 50vw, 33vw', alt: product.title }}
+              {%- if s.show_product_name -%}<span class="cgs-name color-{{ s.label_scheme }} gradient">{{ product.title | escape }}</span>{%- endif -%}
+            </div>
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endfor -%}
+
+          {%- if shown == 0 -%}
+            <div class="cgs-slide is-active">
+              {%- if col.image -%}
+                {{ col.image | image_url: width: 1000 | image_tag: loading: 'lazy', widths: '300,450,600,800,1000', sizes: '(max-width: 749px) 50vw, 33vw', alt: title }}
+              {%- else -%}
+                {{ 'collection-1' | placeholder_svg_tag }}
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+
+          {%- if shown > 1 -%}
+            <span class="cgs-dots" aria-hidden="true">
+              {%- for i in (1..shown) -%}<i{% if forloop.first %} class="is-active"{% endif %}></i>{%- endfor -%}
+            </span>
+          {%- endif -%}
+          <span class="cgs-label color-{{ s.label_scheme }} gradient">{{ title | escape }}</span>
+        </a>
+      {%- endfor -%}
+    </div>
+  </cgs-showcase>
+</div>
+
+<script>
+  if (!customElements.get('cgs-showcase')) {
+    customElements.define('cgs-showcase', class extends HTMLElement {
+      connectedCallback() {
+        const speed = parseFloat(this.dataset.speed) * 1000;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const auto = this.dataset.autoplay === 'true' && !reduced;
+        let paused = false;
+        this.timers = [];
+
+        const button = this.querySelector('.cgs-pause');
+        button?.addEventListener('click', () => {
+          paused = !paused;
+          button.textContent = paused ? 'Play' : 'Pause';
+          button.setAttribute('aria-pressed', paused);
+        });
+
+        this.observer = new IntersectionObserver(entries => {
+          entries.forEach(e => { e.target.inView = e.isIntersecting; });
+        }, { threshold: .25 });
+
+        this.querySelectorAll('.cgs-tile').forEach((tile, n) => {
+          const slides = tile.querySelectorAll('.cgs-slide');
+          if (slides.length < 2) return;
+          const dots = tile.querySelectorAll('.cgs-dots i');
+          let index = 0, hold = false, startX = null, swiped = false;
+
+          const load = i => slides[i].querySelector('img')?.setAttribute('loading', 'eager');
+          const go = step => {
+            const next = (index + step + slides.length) % slides.length;
+            slides.forEach(s => s.classList.remove('is-leaving'));
+            slides[index].classList.replace('is-active', 'is-leaving');
+            slides[next].classList.add('is-active');
+            dots[index]?.classList.remove('is-active');
+            dots[next]?.classList.add('is-active');
+            index = next;
+            load((index + 1) % slides.length);
+          };
+
+          tile.classList.add('is-ready');
+          this.observer.observe(tile);
+
+          tile.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hold = true; });
+          tile.addEventListener('pointerleave', () => { hold = false; });
+          tile.addEventListener('pointerdown', e => { startX = e.clientX; swiped = false; });
+          tile.addEventListener('pointerup', e => {
+            const dx = e.clientX - startX;
+            if (startX !== null && Math.abs(dx) > 40) { swiped = true; go(dx < 0 ? 1 : -1); }
+            startX = null;
+          });
+          tile.addEventListener('click', e => { if (swiped) e.preventDefault(); swiped = false; });
+          tile.addEventListener('dragstart', e => e.preventDefault());
+          tile.style.touchAction = 'pan-y';
+
+          if (!auto) return;
+          load(1);
+          // Stagger the tiles so they do not all change at once
+          const offset = ((n * 4) % 9) * (speed / 9);
+          this.timers.push(setTimeout(() => {
+            this.timers.push(setInterval(() => {
+              if (!paused && !hold && tile.inView && !document.hidden) go(1);
+            }, speed));
+          }, offset));
+        });
+      }
+
+      disconnectedCallback() {
+        this.timers.forEach(t => { clearTimeout(t); clearInterval(t); });
+        this.observer?.disconnect();
+      }
+    });
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Collection grid showcase",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our Collections" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Section colors", "default": "scheme-1" },
+    { "type": "color_scheme", "id": "label_scheme", "label": "Name tag colors", "default": "scheme-1" },
+    { "type": "header", "content": "Products and animation" },
+    { "type": "range", "id": "product_count", "label": "Latest products per collection", "min": 3, "max": 6, "step": 1, "default": 5 },
+    { "type": "checkbox", "id": "autoplay", "label": "Slide automatically", "default": true },
+    { "type": "range", "id": "speed", "label": "Time between slides", "min": 2, "max": 8, "step": 0.5, "unit": "s", "default": 3.5 },
+    { "type": "checkbox", "id": "show_product_name", "label": "Show product name (desktop and tablet)", "default": false },
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "columns_desktop", "label": "Columns on desktop", "min": 2, "max": 4, "step": 1, "default": 3 },
+    { "type": "select", "id": "columns_mobile", "label": "Columns on mobile", "options": [ { "value": "1", "label": "1" }, { "value": "2", "label": "2" } ], "default": "2" },
+    { "type": "range", "id": "gap", "label": "Space between blocks", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 6 },
+    { "type": "range", "id": "radius", "label": "Corner roundness", "min": 0, "max": 32, "step": 2, "unit": "px", "default": 6 },
+    { "type": "range", "id": "padding_top", "label": "Top padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Bottom padding", "min": 0, "max": 100, "step": 4, "unit": "px", "default": 40 }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Custom name (optional)" }
+      ]
+    }
+  ],
+  "max_blocks": 24,
+  "presets": [
+    {
+      "name": "Collection grid showcase",
+      "blocks": [
+        { "type": "collection" }, { "type": "collection" }, { "type": "collection" },
+        { "type": "collection" }, { "type": "collection" }, { "type": "collection" },
+        { "type": "collection" }, { "type": "collection" }, { "type": "collection" }
+      ]
+    }
+  ]
+}
+{% endschema %}

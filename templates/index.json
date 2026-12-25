@@ -9,113 +9,129 @@
  */
 {
   "sections": {
-    "slideshow_cgNCJw": {
-      "type": "slideshow",
+    "zevvar_product_hotspot_9HxYMy": {
+      "type": "zevvar-product-hotspot",
       "blocks": {
-        "slide_aEj8hM": {
-          "type": "_slide",
-          "name": "t:names.slide",
+        "slide_7BKDJE": {
+          "type": "slide",
           "settings": {
-            "media_type_1": "image",
-            "image_1": "shopify://shop_images/banner-1.png",
-            "content_direction": "column",
-            "vertical_on_mobile": true,
-            "horizontal_alignment": "flex-start",
-            "vertical_alignment": "center",
-            "align_baseline": false,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "space-between",
-            "gap": 12,
-            "inherit_color_scheme": false,
-            "color_scheme": "scheme-6",
-            "toggle_overlay": true,
-            "overlay_color": "#00000026",
-            "overlay_style": "solid",
-            "gradient_direction": "to top",
-            "padding-block-start": 48,
-            "padding-block-end": 48,
-            "padding-inline-start": 48,
-            "padding-inline-end": 48
-          },
-          "blocks": {}
+            "name": "Slide 1",
+            "image_desktop": "shopify://shop_images/WhatsApp_Image_2026-12-20_at_1.00.19_AM.jpg",
+            "image_mobile": "shopify://shop_images/Burgundy_Elegance__Modern_Grace_Jewelry.png"
+          }
         },
-        "slide_P3TWV4": {
-          "type": "_slide",
-          "name": "t:names.slide",
+        "slide_JhwVyT": {
+          "type": "slide",
           "settings": {
-            "media_type_1": "image",
-            "image_1": "shopify://shop_images/banner-2.png",
-            "content_direction": "column",
-            "vertical_on_mobile": true,
-            "horizontal_alignment": "flex-start",
-            "vertical_alignment": "center",
-            "align_baseline": false,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "center",
-            "gap": 12,
-            "inherit_color_scheme": false,
-            "color_scheme": "scheme-6",
-            "toggle_overlay": false,
-            "overlay_color": "#00000026",
-            "overlay_style": "solid",
-            "gradient_direction": "to top",
-            "padding-block-start": 48,
-            "padding-block-end": 48,
-            "padding-inline-start": 48,
-            "padding-inline-end": 48
-          },
-          "blocks": {}
+            "name": "Slide 2",
+            "image_desktop": "shopify://shop_images/WhatsApp_Image_2026-12-20_at_1.00.19_AM_1.jpg",
+            "image_mobile": "shopify://shop_images/Elegant_Emerald_Bridal_Collection.png"
+          }
         },
-        "slide_UCGdpG": {
-          "type": "_slide",
-          "name": "t:names.slide",
+        "slide_mNjHD7": {
+          "type": "slide",
           "settings": {
-            "media_type_1": "image",
-            "image_1": "shopify://shop_images/banner-3.png",
-            "content_direction": "column",
-            "vertical_on_mobile": true,
-            "horizontal_alignment": "flex-start",
-            "vertical_alignment": "center",
-            "align_baseline": false,
-            "horizontal_alignment_flex_direction_column": "flex-start",
-            "vertical_alignment_flex_direction_column": "flex-end",
-            "gap": 12,
-            "inherit_color_scheme": false,
-            "color_scheme": "scheme-6",
-            "toggle_overlay": false,
-            "overlay_color": "#00000026",
-            "overlay_style": "solid",
-            "gradient_direction": "to top",
-            "padding-block-start": 48,
-            "padding-block-end": 48,
-            "padding-inline-start": 48,
-            "padding-inline-end": 48
-          },
-          "blocks": {}
+            "name": "Slide 3",
+            "image_desktop": "shopify://shop_images/WhatsApp_Image_2026-12-20_at_1.00.51_AM.jpg",
+            "image_mobile": "shopify://shop_images/WhatsApp_Image_2026-12-20_at_1.07.33_AM.jpg"
+          }
+        },
+        "hotspot_xNjbEB": {
+          "type": "hotspot",
+          "settings": {
+            "slide": 1,
+            "product": "zevvar-royal-pearl-cascade-bridal-jhumka-earrings",
+            "custom_title": "",
+            "custom_text": "",
+            "custom_link": "",
+            "button_label": "View product",
+            "x_desktop": 62,
+            "y_desktop": 40,
+            "x_mobile": 55,
+            "y_mobile": 62,
+            "hide_desktop": false,
+            "hide_mobile": false
+          }
+        },
+        "hotspot_WCfNpM": {
+          "type": "hotspot",
+          "settings": {
+            "slide": 1,
+            "product": "royal-radiance-gold-plated-dualtone-crystal-bridal-bangle",
+            "custom_title": "",
+            "custom_text": "",
+            "custom_link": "",
+            "button_label": "View product",
+            "x_desktop": 38,
+            "y_desktop": 86,
+            "x_mobile": 30,
+            "y_mobile": 94,
+            "hide_desktop": false,
+            "hide_mobile": false
+          }
+        },
+        "hotspot_VpwaU9": {
+          "type": "hotspot",
+          "settings": {
+            "slide": 2,
+            "product": "zevvar-pearl-and-green-stone-choker-set",
+            "custom_title": "",
+            "custom_text": "",
+            "custom_link": "",
+            "button_label": "View product",
+            "x_desktop": 70,
+            "y_desktop": 38,
+            "x_mobile": 58,
+            "y_mobile": 65,
+            "hide_desktop": false,
+            "hide_mobile": false
+          }
+        },
+        "hotspot_LW9gAn": {
+          "type": "hotspot",
+          "settings": {
+            "slide": 3,
+            "product": "zevvar-royal-ruby-kundan-jewelry-set",
+            "custom_title": "",
+            "custom_text": "",
+            "custom_link": "",
+            "button_label": "View product",
+            "x_desktop": 73,
+            "y_desktop": 68,
+            "x_mobile": 75,
+            "y_mobile": 76,
+            "hide_desktop": false,
+            "hide_mobile": false
+          }
         }
       },
       "block_order": [
-        "slide_aEj8hM",
-        "slide_P3TWV4",
-        "slide_UCGdpG"
+        "slide_7BKDJE",
+        "slide_JhwVyT",
+        "slide_mNjHD7",
+        "hotspot_xNjbEB",
+        "hotspot_WCfNpM",
+        "hotspot_VpwaU9",
+        "hotspot_LW9gAn"
       ],
-      "name": "t:names.slideshow_full_frame",
+      "name": "tss hotspot",
       "settings": {
-        "display_mode": "full_frame",
-        "section_width": "full-width",
-        "full_frame_on_mobile": false,
-        "slideshow_gap": 12,
-        "corner_radius": 0,
-        "slide_height": "large",
-        "content_position": "on-media",
-        "color_scheme": "",
-        "icons_style": "arrows_large",
-        "icons_shape": "circle",
-        "slideshow_controls_style": "dots",
+        "subheading": "",
+        "heading": "",
+        "full_width": true,
+        "aspect_desktop": "16 / 9",
+        "aspect_mobile": "4 / 5",
+        "padding_top": 0,
+        "padding_bottom": 0,
         "autoplay": true,
-        "autoplay_speed": 3,
-        "padding-block-start": 0,
-        "padding-block-end": 0
+        "interval": 3,
+        "show_arrows": true,
+        "show_dots": true,
+        "dot_color": "#FF0000",
+        "accent_color": "#5a1a2b",
+        "card_bg": "#fbf7ef",
+        "text_color": "#2a1a16",
+        "heading_color": "#5a1a2b"
       }
     },
     "product_list_themegen": {
@@ -1149,10 +1165,10 @@
         "desktop_height": 320,
         "mobile_card_height": 230,
         "card_gap": 5,
-        "background_color": "#79052E",
-        "gold_color": "#C9A15A",
-        "text_color": "#F7F2E8",
-        "card_text_color": "#FFFFFF"
+        "background_color": "#79052e",
+        "gold_color": "#c9a15a",
+        "text_color": "#f7f2e8",
+        "card_text_color": "#ffffff"
       }
     },
     "product_hotspots_pQeAgt": {
@@ -1947,7 +1963,7 @@
     }
   },
   "order": [
-    "slideshow_cgNCJw",
+    "zevvar_product_hotspot_9HxYMy",
     "product_list_themegen",
     "collection_list_ARGnWA",
     "section_6Ff4pa",
